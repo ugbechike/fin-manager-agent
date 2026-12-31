@@ -9,3 +9,7 @@ coverage/
 .DS_Store
 *.log
 *.tsbuildinfo
+
+# Local implementation and delivery notes
+/docs/implementation-plan.md
+/docs/delivery.md

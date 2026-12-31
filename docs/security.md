@@ -13,7 +13,7 @@
 
 ## Automated evidence
 
-Tests cover valid/invalid JWT claims, unauthorized API requests, unknown/raw fields, local sanitization, prompt isolation, invalid model output, immutable state, approval requirements, exact-match reconciliation, integer money, pay calendars, transition reserves, cash shortages and goals. Real PostgreSQL tests verify ciphertext-only payloads, concurrent updates, rollback, user isolation and deletion using synthetic data. See delivery.md for the final run results.
+Tests cover valid/invalid JWT claims, unauthorized API requests, unknown/raw fields, local sanitization, prompt isolation, invalid model output, immutable state, approval requirements, exact-match reconciliation, integer money, pay calendars, transition reserves, cash shortages and goals. Real PostgreSQL tests verify ciphertext-only payloads, concurrent updates, rollback, user isolation and deletion using synthetic data.
 
 ## Dependency gate
 

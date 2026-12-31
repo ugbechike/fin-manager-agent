@@ -50,7 +50,6 @@ Set `TEST_DATABASE_URL` to an isolated PostgreSQL database to include the real p
 - [Setup, Railway and EAS preview](docs/setup.md)
 - [Security verification and limitations](docs/security.md)
 - [CSV format and reconciliation limits](packages/statement-parser/README.md)
-- [Delivery and remaining work](docs/delivery.md)
 - [Engineering instructions](AGENTS.md)
 
 This is an initial vertical slice, not a verified production-secure release. Live model access, managed sign-in and native device behavior require your credentials and deployment checks. PDF extraction, bank connections and payment execution are intentionally absent.
