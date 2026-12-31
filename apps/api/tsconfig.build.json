@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","compilerOptions":{"outDir":"dist","rootDir":"../.."},"exclude":["test","**/*.test.ts","dist","node_modules"]}

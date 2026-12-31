@@ -1,0 +1,46 @@
+{
+  "name": "fin-manager-agent",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "turbo dev",
+    "dev:api": "pnpm --filter @fin/api dev",
+    "dev:mobile": "pnpm --filter @fin/mobile start",
+    "lint": "node scripts/check-boundaries.mjs",
+    "typecheck": "turbo typecheck",
+    "test": "vitest run",
+    "build": "turbo build",
+    "api:generate": "pnpm --filter @fin/api openapi && orval --config orval.config.ts && node scripts/normalize-generated.mjs",
+    "api:check": "pnpm api:generate && git diff --exit-code -- docs/openapi.json packages/api-client/src/generated",
+    "db:migrate": "node --import tsx packages/database/src/migrate.ts",
+    "model:check": "node --env-file-if-exists=.env --import tsx packages/agent/src/check-model.ts",
+    "db:rotate": "node --env-file-if-exists=.env --import tsx packages/database/src/rotate.ts",
+    "security:check": "pnpm audit --prod"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~5.9.2",
+    "tsx": "^4.20.0",
+    "turbo": "^2.5.0",
+    "vitest": "^3.2.0",
+    "orval": "^7.11.0"
+  },
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
+  "pnpm": {
+    "overrides": {
+      "lodash": "^4.18.0",
+      "qs": "^6.16.1",
+      "body-parser": "^2.2.2",
+      "multer": "^2.5.0",
+      "file-type": "^21.3.2",
+      "postcss": "^8.5.23",
+      "js-yaml": "^4.3.3",
+      "decode-uri-component": "^0.5.1",
+      "image-size": "^2.0.3",
+      "semver": "^7.8.6",
+      "@expo/fingerprint>minimatch": "^11.0.8"
+    }
+  }
+}

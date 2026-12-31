@@ -1,0 +1,22 @@
+{
+  "name": "@fin/database",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fin/api-contracts": "workspace:*",
+    "@fin/privacy": "workspace:*",
+    "drizzle-orm": "^0.45.2",
+    "pg": "^8.16.0",
+    "zod": "^4.6.6",
+    "dotenv": "^16.6.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.0"
+  }
+}

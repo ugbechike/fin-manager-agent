@@ -1,0 +1,3404 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/overview": {
+      "get": {
+        "operationId": "getOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accounts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "enum": [
+                              "Chequing",
+                              "Savings",
+                              "Credit card",
+                              "Line of credit"
+                            ]
+                          },
+                          "balance": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "CAD",
+                              "USD"
+                            ]
+                          },
+                          "asOf": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "balance",
+                          "currency",
+                          "asOf",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "goals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "CAD",
+                              "USD"
+                            ]
+                          },
+                          "target": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "current": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "targetDate": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "monthlyContribution": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "purpose": {
+                            "type": "string",
+                            "enum": [
+                              "emergency",
+                              "home",
+                              "debt",
+                              "family",
+                              "other"
+                            ]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "currency",
+                          "target",
+                          "current",
+                          "targetDate",
+                          "monthlyContribution",
+                          "purpose",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "obligations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "enum": [
+                              "Rent",
+                              "Utilities",
+                              "Debt minimum",
+                              "Insurance",
+                              "Family",
+                              "Other"
+                            ]
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "reserved": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "CAD",
+                              "USD"
+                            ]
+                          },
+                          "dueDate": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "cadence": {
+                            "type": "string",
+                            "enum": [
+                              "once",
+                              "monthly",
+                              "annual"
+                            ]
+                          },
+                          "protected": {
+                            "type": "boolean"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "amount",
+                          "reserved",
+                          "currency",
+                          "dueDate",
+                          "cadence",
+                          "protected",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "income": {
+                      "type": "object",
+                      "properties": {
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "CAD",
+                            "USD"
+                          ]
+                        },
+                        "amountPerPayday": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "schedule": {
+                          "type": "string",
+                          "enum": [
+                            "semi-monthly",
+                            "monthly",
+                            "biweekly"
+                          ]
+                        },
+                        "anchorDate": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "adjustment": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "previous-business-day",
+                            "next-business-day"
+                          ]
+                        },
+                        "holidays": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "maxItems": 100
+                        },
+                        "minimumCash": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        }
+                      },
+                      "required": [
+                        "currency",
+                        "amountPerPayday",
+                        "schedule",
+                        "anchorDate",
+                        "adjustment",
+                        "holidays",
+                        "minimumCash"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "facts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "category": {
+                            "type": "string",
+                            "enum": [
+                              "housing",
+                              "groceries",
+                              "transport",
+                              "utilities",
+                              "subscription",
+                              "family",
+                              "work",
+                              "health",
+                              "other"
+                            ]
+                          },
+                          "decision": {
+                            "type": "string",
+                            "enum": [
+                              "essential",
+                              "work",
+                              "keep",
+                              "review",
+                              "reduce",
+                              "cancel"
+                            ]
+                          },
+                          "usage": {
+                            "type": "string",
+                            "enum": [
+                              "daily",
+                              "weekly",
+                              "monthly",
+                              "rarely",
+                              "unknown"
+                            ]
+                          },
+                          "confirmed": {
+                            "type": "boolean",
+                            "enum": [
+                              true
+                            ]
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "category",
+                          "decision",
+                          "usage",
+                          "confirmed",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "baseline": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "CAD",
+                            "USD"
+                          ]
+                        },
+                        "income": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "spending": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "savings": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "investments": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "debtPrincipal": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "interest": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "netWorth": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "from",
+                        "to",
+                        "currency",
+                        "income",
+                        "spending",
+                        "savings",
+                        "investments",
+                        "debtPrincipal",
+                        "interest",
+                        "netWorth",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "plans": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "proposed",
+                              "approved",
+                              "superseded"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "approvedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "result": {
+                            "type": "object",
+                            "properties": {
+                              "currency": {
+                                "type": "string",
+                                "enum": [
+                                  "CAD",
+                                  "USD"
+                                ]
+                              },
+                              "date": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                              },
+                              "nextPayday": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                "nullable": true
+                              },
+                              "available": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              },
+                              "reserveTotal": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              },
+                              "minimumCash": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              },
+                              "spendable": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              },
+                              "shortage": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              },
+                              "allocations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "obligationId": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "label": {
+                                      "type": "string"
+                                    },
+                                    "dueDate": {
+                                      "type": "string",
+                                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                    },
+                                    "amount": {
+                                      "type": "integer",
+                                      "minimum": -1000000000000,
+                                      "maximum": 1000000000000
+                                    }
+                                  },
+                                  "required": [
+                                    "obligationId",
+                                    "label",
+                                    "dueDate",
+                                    "amount"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "goalAllocations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "goalId": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "purpose": {
+                                      "type": "string"
+                                    },
+                                    "amount": {
+                                      "type": "integer",
+                                      "minimum": -1000000000000,
+                                      "maximum": 1000000000000
+                                    }
+                                  },
+                                  "required": [
+                                    "goalId",
+                                    "purpose",
+                                    "amount"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "default": []
+                              },
+                              "savingsTotal": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000,
+                                "default": 0
+                              },
+                              "assumptions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "warnings": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "currency",
+                              "date",
+                              "nextPayday",
+                              "available",
+                              "reserveTotal",
+                              "minimumCash",
+                              "spendable",
+                              "shortage",
+                              "allocations",
+                              "assumptions",
+                              "warnings"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "version",
+                          "status",
+                          "createdAt",
+                          "approvedAt",
+                          "result"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "recentTransactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "accountId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "date": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "CAD",
+                              "USD"
+                            ]
+                          },
+                          "category": {
+                            "type": "string",
+                            "enum": [
+                              "housing",
+                              "groceries",
+                              "transport",
+                              "utilities",
+                              "subscription",
+                              "family",
+                              "work",
+                              "health",
+                              "other"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "income",
+                              "expense",
+                              "refund",
+                              "transfer",
+                              "repayment",
+                              "borrowing",
+                              "interest",
+                              "saving",
+                              "investment",
+                              "debt-principal"
+                            ]
+                          },
+                          "occurrence": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000,
+                            "default": 1
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "manual",
+                              "csv"
+                            ]
+                          },
+                          "reconciled": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "accountId",
+                          "date",
+                          "amount",
+                          "currency",
+                          "category",
+                          "kind",
+                          "id",
+                          "source",
+                          "reconciled"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "recurring": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "category": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "count": {
+                            "type": "integer"
+                          },
+                          "needsReview": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "category",
+                          "amount",
+                          "count",
+                          "needsReview"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextPayday": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "nullable": true
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "CAD",
+                        "USD"
+                      ],
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "accounts",
+                    "goals",
+                    "obligations",
+                    "income",
+                    "facts",
+                    "baseline",
+                    "plans",
+                    "recentTransactions",
+                    "recurring",
+                    "nextPayday",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/transactions": {
+      "get": {
+        "operationId": "getTransactions",
+        "parameters": [
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "accountId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "date": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "CAD",
+                              "USD"
+                            ]
+                          },
+                          "category": {
+                            "type": "string",
+                            "enum": [
+                              "housing",
+                              "groceries",
+                              "transport",
+                              "utilities",
+                              "subscription",
+                              "family",
+                              "work",
+                              "health",
+                              "other"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "income",
+                              "expense",
+                              "refund",
+                              "transfer",
+                              "repayment",
+                              "borrowing",
+                              "interest",
+                              "saving",
+                              "investment",
+                              "debt-principal"
+                            ]
+                          },
+                          "occurrence": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000,
+                            "default": 1
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "manual",
+                              "csv"
+                            ]
+                          },
+                          "reconciled": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "accountId",
+                          "date",
+                          "amount",
+                          "currency",
+                          "category",
+                          "kind",
+                          "id",
+                          "source",
+                          "reconciled"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "offset"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      },
+      "post": {
+        "operationId": "logTransaction",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "CAD",
+                      "USD"
+                    ]
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "housing",
+                      "groceries",
+                      "transport",
+                      "utilities",
+                      "subscription",
+                      "family",
+                      "work",
+                      "health",
+                      "other"
+                    ]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "income",
+                      "expense",
+                      "refund",
+                      "transfer",
+                      "repayment",
+                      "borrowing",
+                      "interest",
+                      "saving",
+                      "investment",
+                      "debt-principal"
+                    ]
+                  },
+                  "occurrence": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 1
+                  }
+                },
+                "required": [
+                  "accountId",
+                  "date",
+                  "amount",
+                  "currency",
+                  "category",
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "added": {
+                      "type": "integer"
+                    },
+                    "duplicates": {
+                      "type": "integer"
+                    },
+                    "reconciled": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "added",
+                    "duplicates",
+                    "reconciled"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/accounts": {
+      "post": {
+        "operationId": "createAccount",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "Chequing",
+                      "Savings",
+                      "Credit card",
+                      "Line of credit"
+                    ]
+                  },
+                  "balance": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "CAD",
+                      "USD"
+                    ]
+                  },
+                  "asOf": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "label",
+                  "balance",
+                  "currency",
+                  "asOf"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "enum": [
+                        "Chequing",
+                        "Savings",
+                        "Credit card",
+                        "Line of credit"
+                      ]
+                    },
+                    "balance": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "CAD",
+                        "USD"
+                      ]
+                    },
+                    "asOf": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "balance",
+                    "currency",
+                    "asOf",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/accounts/{id}": {
+      "put": {
+        "operationId": "updateAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "Chequing",
+                      "Savings",
+                      "Credit card",
+                      "Line of credit"
+                    ]
+                  },
+                  "balance": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "CAD",
+                      "USD"
+                    ]
+                  },
+                  "asOf": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "label",
+                  "balance",
+                  "currency",
+                  "asOf"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "enum": [
+                        "Chequing",
+                        "Savings",
+                        "Credit card",
+                        "Line of credit"
+                      ]
+                    },
+                    "balance": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "CAD",
+                        "USD"
+                      ]
+                    },
+                    "asOf": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "balance",
+                    "currency",
+                    "asOf",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/goals/assessments": {
+      "get": {
+        "operationId": "getGoalAssessments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "goalId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "verifiedMonthlySurplus": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000,
+                        "nullable": true
+                      },
+                      "allocatedMonthlyContribution": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000,
+                        "nullable": true
+                      },
+                      "current": {
+                        "type": "object",
+                        "properties": {
+                          "remaining": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "months": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "projectedDate": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                            "nullable": true
+                          },
+                          "requiredMonthly": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "feasible": {
+                            "type": "boolean"
+                          },
+                          "sooner": {
+                            "type": "boolean"
+                          },
+                          "assumptions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "remaining",
+                          "months",
+                          "projectedDate",
+                          "requiredMonthly",
+                          "feasible",
+                          "sooner",
+                          "assumptions"
+                        ],
+                        "additionalProperties": false,
+                        "nullable": true
+                      },
+                      "alternative": {
+                        "type": "object",
+                        "properties": {
+                          "remaining": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "months": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "projectedDate": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                            "nullable": true
+                          },
+                          "requiredMonthly": {
+                            "type": "integer",
+                            "minimum": -1000000000000,
+                            "maximum": 1000000000000
+                          },
+                          "feasible": {
+                            "type": "boolean"
+                          },
+                          "sooner": {
+                            "type": "boolean"
+                          },
+                          "assumptions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "remaining",
+                          "months",
+                          "projectedDate",
+                          "requiredMonthly",
+                          "feasible",
+                          "sooner",
+                          "assumptions"
+                        ],
+                        "additionalProperties": false,
+                        "nullable": true
+                      },
+                      "assumptions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "goalId",
+                      "verifiedMonthlySurplus",
+                      "allocatedMonthlyContribution",
+                      "current",
+                      "alternative",
+                      "assumptions"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/goals": {
+      "post": {
+        "operationId": "createGoal",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "CAD",
+                      "USD"
+                    ]
+                  },
+                  "target": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "current": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "targetDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "monthlyContribution": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "emergency",
+                      "home",
+                      "debt",
+                      "family",
+                      "other"
+                    ]
+                  }
+                },
+                "required": [
+                  "currency",
+                  "target",
+                  "current",
+                  "targetDate",
+                  "monthlyContribution",
+                  "purpose"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "CAD",
+                        "USD"
+                      ]
+                    },
+                    "target": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "current": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "targetDate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "monthlyContribution": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "purpose": {
+                      "type": "string",
+                      "enum": [
+                        "emergency",
+                        "home",
+                        "debt",
+                        "family",
+                        "other"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "target",
+                    "current",
+                    "targetDate",
+                    "monthlyContribution",
+                    "purpose",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/goals/{id}": {
+      "put": {
+        "operationId": "updateGoal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "CAD",
+                      "USD"
+                    ]
+                  },
+                  "target": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "current": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "targetDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "monthlyContribution": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "emergency",
+                      "home",
+                      "debt",
+                      "family",
+                      "other"
+                    ]
+                  }
+                },
+                "required": [
+                  "currency",
+                  "target",
+                  "current",
+                  "targetDate",
+                  "monthlyContribution",
+                  "purpose"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "CAD",
+                        "USD"
+                      ]
+                    },
+                    "target": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "current": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "targetDate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "monthlyContribution": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "purpose": {
+                      "type": "string",
+                      "enum": [
+                        "emergency",
+                        "home",
+                        "debt",
+                        "family",
+                        "other"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "target",
+                    "current",
+                    "targetDate",
+                    "monthlyContribution",
+                    "purpose",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/income": {
+      "put": {
+        "operationId": "setIncome",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "CAD",
+                      "USD"
+                    ]
+                  },
+                  "amountPerPayday": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "schedule": {
+                    "type": "string",
+                    "enum": [
+                      "semi-monthly",
+                      "monthly",
+                      "biweekly"
+                    ]
+                  },
+                  "anchorDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "adjustment": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "previous-business-day",
+                      "next-business-day"
+                    ]
+                  },
+                  "holidays": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "maxItems": 100
+                  },
+                  "minimumCash": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  }
+                },
+                "required": [
+                  "currency",
+                  "amountPerPayday",
+                  "schedule",
+                  "anchorDate",
+                  "adjustment",
+                  "holidays",
+                  "minimumCash"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "CAD",
+                        "USD"
+                      ]
+                    },
+                    "amountPerPayday": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "schedule": {
+                      "type": "string",
+                      "enum": [
+                        "semi-monthly",
+                        "monthly",
+                        "biweekly"
+                      ]
+                    },
+                    "anchorDate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "adjustment": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "previous-business-day",
+                        "next-business-day"
+                      ]
+                    },
+                    "holidays": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "maxItems": 100
+                    },
+                    "minimumCash": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "amountPerPayday",
+                    "schedule",
+                    "anchorDate",
+                    "adjustment",
+                    "holidays",
+                    "minimumCash"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/obligations": {
+      "post": {
+        "operationId": "createObligation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "Rent",
+                      "Utilities",
+                      "Debt minimum",
+                      "Insurance",
+                      "Family",
+                      "Other"
+                    ]
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "reserved": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "CAD",
+                      "USD"
+                    ]
+                  },
+                  "dueDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "cadence": {
+                    "type": "string",
+                    "enum": [
+                      "once",
+                      "monthly",
+                      "annual"
+                    ]
+                  },
+                  "protected": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "label",
+                  "amount",
+                  "reserved",
+                  "currency",
+                  "dueDate",
+                  "cadence",
+                  "protected"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "enum": [
+                        "Rent",
+                        "Utilities",
+                        "Debt minimum",
+                        "Insurance",
+                        "Family",
+                        "Other"
+                      ]
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "reserved": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "CAD",
+                        "USD"
+                      ]
+                    },
+                    "dueDate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "cadence": {
+                      "type": "string",
+                      "enum": [
+                        "once",
+                        "monthly",
+                        "annual"
+                      ]
+                    },
+                    "protected": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "amount",
+                    "reserved",
+                    "currency",
+                    "dueDate",
+                    "cadence",
+                    "protected",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/obligations/{id}": {
+      "put": {
+        "operationId": "updateObligation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "Rent",
+                      "Utilities",
+                      "Debt minimum",
+                      "Insurance",
+                      "Family",
+                      "Other"
+                    ]
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "reserved": {
+                    "type": "integer",
+                    "minimum": -1000000000000,
+                    "maximum": 1000000000000
+                  },
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "CAD",
+                      "USD"
+                    ]
+                  },
+                  "dueDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "cadence": {
+                    "type": "string",
+                    "enum": [
+                      "once",
+                      "monthly",
+                      "annual"
+                    ]
+                  },
+                  "protected": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "label",
+                  "amount",
+                  "reserved",
+                  "currency",
+                  "dueDate",
+                  "cadence",
+                  "protected"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "enum": [
+                        "Rent",
+                        "Utilities",
+                        "Debt minimum",
+                        "Insurance",
+                        "Family",
+                        "Other"
+                      ]
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "reserved": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "CAD",
+                        "USD"
+                      ]
+                    },
+                    "dueDate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "cadence": {
+                      "type": "string",
+                      "enum": [
+                        "once",
+                        "monthly",
+                        "annual"
+                      ]
+                    },
+                    "protected": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "amount",
+                    "reserved",
+                    "currency",
+                    "dueDate",
+                    "cadence",
+                    "protected",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/imports": {
+      "post": {
+        "operationId": "importTransactions",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reviewed": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "transactions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "accountId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "date": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "CAD",
+                            "USD"
+                          ]
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "housing",
+                            "groceries",
+                            "transport",
+                            "utilities",
+                            "subscription",
+                            "family",
+                            "work",
+                            "health",
+                            "other"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "income",
+                            "expense",
+                            "refund",
+                            "transfer",
+                            "repayment",
+                            "borrowing",
+                            "interest",
+                            "saving",
+                            "investment",
+                            "debt-principal"
+                          ]
+                        },
+                        "occurrence": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000,
+                          "default": 1
+                        }
+                      },
+                      "required": [
+                        "accountId",
+                        "date",
+                        "amount",
+                        "currency",
+                        "category",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 2000
+                  }
+                },
+                "required": [
+                  "reviewed",
+                  "transactions"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "added": {
+                      "type": "integer"
+                    },
+                    "duplicates": {
+                      "type": "integer"
+                    },
+                    "reconciled": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "added",
+                    "duplicates",
+                    "reconciled"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/baseline": {
+      "post": {
+        "operationId": "verifyBaseline",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "confirmed": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "from",
+                  "to",
+                  "confirmed"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "from": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "CAD",
+                        "USD"
+                      ]
+                    },
+                    "income": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "spending": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "savings": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "investments": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "debtPrincipal": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "interest": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "netWorth": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "from",
+                    "to",
+                    "currency",
+                    "income",
+                    "spending",
+                    "savings",
+                    "investments",
+                    "debtPrincipal",
+                    "interest",
+                    "netWorth",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/facts": {
+      "post": {
+        "operationId": "confirmFact",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "housing",
+                      "groceries",
+                      "transport",
+                      "utilities",
+                      "subscription",
+                      "family",
+                      "work",
+                      "health",
+                      "other"
+                    ]
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "essential",
+                      "work",
+                      "keep",
+                      "review",
+                      "reduce",
+                      "cancel"
+                    ]
+                  },
+                  "usage": {
+                    "type": "string",
+                    "enum": [
+                      "daily",
+                      "weekly",
+                      "monthly",
+                      "rarely",
+                      "unknown"
+                    ]
+                  },
+                  "confirmed": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "category",
+                  "decision",
+                  "usage",
+                  "confirmed"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "housing",
+                        "groceries",
+                        "transport",
+                        "utilities",
+                        "subscription",
+                        "family",
+                        "work",
+                        "health",
+                        "other"
+                      ]
+                    },
+                    "decision": {
+                      "type": "string",
+                      "enum": [
+                        "essential",
+                        "work",
+                        "keep",
+                        "review",
+                        "reduce",
+                        "cancel"
+                      ]
+                    },
+                    "usage": {
+                      "type": "string",
+                      "enum": [
+                        "daily",
+                        "weekly",
+                        "monthly",
+                        "rarely",
+                        "unknown"
+                      ]
+                    },
+                    "confirmed": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "decision",
+                    "usage",
+                    "confirmed",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/progress": {
+      "get": {
+        "operationId": "getProgress",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "baseline": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "CAD",
+                            "USD"
+                          ]
+                        },
+                        "income": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "spending": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "savings": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "investments": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "debtPrincipal": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "interest": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "netWorth": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "from",
+                        "to",
+                        "currency",
+                        "income",
+                        "spending",
+                        "savings",
+                        "investments",
+                        "debtPrincipal",
+                        "interest",
+                        "netWorth",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "currentNetWorth": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000
+                    },
+                    "change": {
+                      "type": "integer",
+                      "minimum": -1000000000000,
+                      "maximum": 1000000000000,
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "baseline",
+                    "currentNetWorth",
+                    "change",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/conversations": {
+      "get": {
+        "operationId": "getConversations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "reply": {
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string",
+                            "maxLength": 4000
+                          },
+                          "questions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 300
+                            },
+                            "maxItems": 5
+                          },
+                          "suggestedAction": {
+                            "type": "string",
+                            "enum": [
+                              "goals",
+                              "import",
+                              "review",
+                              "propose-plan",
+                              "none"
+                            ]
+                          },
+                          "evidence": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 500
+                            },
+                            "maxItems": 10
+                          },
+                          "modelUsed": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "message",
+                          "questions",
+                          "suggestedAction",
+                          "evidence",
+                          "modelUsed"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "createdAt",
+                      "message",
+                      "reply"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/data": {
+      "delete": {
+        "operationId": "deleteData",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirm": {
+                    "type": "string",
+                    "enum": [
+                      "DELETE ALL MY DATA"
+                    ]
+                  }
+                },
+                "required": [
+                  "confirm"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/plans": {
+      "post": {
+        "operationId": "proposePlan",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "confirmedBalances": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "date",
+                  "confirmedBalances"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "proposed",
+                        "approved",
+                        "superseded"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "approvedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "CAD",
+                            "USD"
+                          ]
+                        },
+                        "date": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "nextPayday": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                          "nullable": true
+                        },
+                        "available": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "reserveTotal": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "minimumCash": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "spendable": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "shortage": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "allocations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "obligationId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "dueDate": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                              },
+                              "amount": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              }
+                            },
+                            "required": [
+                              "obligationId",
+                              "label",
+                              "dueDate",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "goalAllocations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "goalId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "purpose": {
+                                "type": "string"
+                              },
+                              "amount": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              }
+                            },
+                            "required": [
+                              "goalId",
+                              "purpose",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "default": []
+                        },
+                        "savingsTotal": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000,
+                          "default": 0
+                        },
+                        "assumptions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "currency",
+                        "date",
+                        "nextPayday",
+                        "available",
+                        "reserveTotal",
+                        "minimumCash",
+                        "spendable",
+                        "shortage",
+                        "allocations",
+                        "assumptions",
+                        "warnings"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "status",
+                    "createdAt",
+                    "approvedAt",
+                    "result"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/plans/{id}/approval": {
+      "post": {
+        "operationId": "approvePlan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "approved": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "approved"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "proposed",
+                        "approved",
+                        "superseded"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "approvedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "CAD",
+                            "USD"
+                          ]
+                        },
+                        "date": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "nextPayday": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                          "nullable": true
+                        },
+                        "available": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "reserveTotal": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "minimumCash": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "spendable": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "shortage": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "allocations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "obligationId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "dueDate": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                              },
+                              "amount": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              }
+                            },
+                            "required": [
+                              "obligationId",
+                              "label",
+                              "dueDate",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "goalAllocations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "goalId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "purpose": {
+                                "type": "string"
+                              },
+                              "amount": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              }
+                            },
+                            "required": [
+                              "goalId",
+                              "purpose",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "default": []
+                        },
+                        "savingsTotal": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000,
+                          "default": 0
+                        },
+                        "assumptions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "currency",
+                        "date",
+                        "nextPayday",
+                        "available",
+                        "reserveTotal",
+                        "minimumCash",
+                        "spendable",
+                        "shortage",
+                        "allocations",
+                        "assumptions",
+                        "warnings"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "status",
+                    "createdAt",
+                    "approvedAt",
+                    "result"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/manager": {
+      "post": {
+        "operationId": "askManager",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "shareWithModel": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "reply": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "maxLength": 4000
+                        },
+                        "questions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "maxItems": 5
+                        },
+                        "suggestedAction": {
+                          "type": "string",
+                          "enum": [
+                            "goals",
+                            "import",
+                            "review",
+                            "propose-plan",
+                            "none"
+                          ]
+                        },
+                        "evidence": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "maxItems": 10
+                        },
+                        "modelUsed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "message",
+                        "questions",
+                        "suggestedAction",
+                        "evidence",
+                        "modelUsed"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "createdAt",
+                    "message",
+                    "reply"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "planning"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Private financial manager",
+    "description": "",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {}
+  }
+}

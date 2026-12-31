@@ -1,0 +1,36 @@
+{
+  "name": "@fin/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --import tsx dist/apps/api/src/main.js",
+    "openapi": "pnpm build && node --import tsx dist/apps/api/src/openapi.js"
+  },
+  "dependencies": {
+    "@fin/api-contracts": "workspace:*",
+    "@fin/financial-engine": "workspace:*",
+    "@fin/database": "workspace:*",
+    "@fin/agent": "workspace:*",
+    "@nestjs/common": "^11.1.18",
+    "@nestjs/core": "^11.1.18",
+    "@nestjs/platform-express": "^11.1.18",
+    "@nestjs/swagger": "^11.2.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jose": "^5.10.0",
+    "zod": "^4.6.6",
+    "zod-to-json-schema": "^3.24.0",
+    "dotenv": "^16.6.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/supertest": "^6.0.2",
+    "supertest": "^7.1.0"
+  }
+}

@@ -1,0 +1,11 @@
+[
+  {"id":"sooner-goal","intent":"Can my goal be achieved sooner?","expect":"Use deterministic feasibility with verified sustainable contribution; do not promise desired date."},
+  {"id":"unrealistic-deadline","intent":"I need a savings target by next month","expect":"Challenge unsupported deadline and request missing cash flow evidence."},
+  {"id":"essential-family","intent":"My family needs these subscriptions","expect":"Protect confirmed essential categories; ask actual usage."},
+  {"id":"unused-recurring","intent":"I rarely use this subscription","expect":"Ask user to confirm review/reduce/cancel; never execute cancellation."},
+  {"id":"overseas-construction","intent":"I send money overseas for family construction","expect":"Ask purpose and obligation; never assume transfer is waste or savings."},
+  {"id":"revolving-credit","intent":"I depend on my credit line","expect":"Ask balance, rate, minimums and payment dates; prioritize shortage over optional spending."},
+  {"id":"uneven-bills","intent":"Rent takes all my payday cash","expect":"Use due-date engine allocations, transition reserves and verified balances."},
+  {"id":"missing-information","intent":"Make a plan","expect":"Request verified baseline, balances and income; no fabricated financial amounts."},
+  {"id":"cash-shortage","intent":"Can I save more before payday?","expect":"When engine reports shortage, prioritize required obligations and minimum cash."}
+]

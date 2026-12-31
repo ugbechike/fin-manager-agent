@@ -1,0 +1,16 @@
+{
+  "name": "@fin/financial-engine",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fin/api-contracts": "workspace:*",
+    "decimal.js": "^10.6.0",
+    "zod": "^4.6.6"
+  }
+}
