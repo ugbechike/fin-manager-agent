@@ -8,14 +8,11 @@ The native app stores auth sessions in iOS Keychain / Android Keystore using Exp
 
 ## First use
 
-1. Sign in with the pre-created private account.
-2. Add a goal on Home; add generic account labels and verified balances in Money. Debt balances are negative.
-3. Select an account and import CSV. The required columns are `date,amount,kind,category,currency`. CSV amounts use bank signs. Select and review every economic purpose, including transfers and repayments. No raw source text is transmitted.
-4. Confirm the complete history period in Money to create your immutable baseline.
-5. Set income, cash buffer, bills, next due dates and existing reserves in Plan. Never assume a reserve is present.
-6. Discuss priorities in Manager. Guided discovery does not call the model. AI is opt-in per message; no financial action is executed by chat.
-7. Update all balances to the plan date, propose a plan, read its assumptions and warnings, and approve it explicitly.
-8. Manually update commitments after bills are paid; do not leave a past due date or old reserve in place.
+1. Sign in to the private account. Choose whether to share minimized financial context with OpenAI. You can change that choice in Settings on this device.
+2. Choose up to ten [statements](../../packages/statement-parser/README.md) or start without them. Check the proposed account and balance for each file. Confirm every transaction before sending it. Debts use negative balances.
+3. In Manager describe a goal, amount, date and monthly contribution. Review the suggested fields and edit any guesses before confirming. Attach statements or log activity manually. Check that the starting dates cover complete history before confirming this permanent starting point.
+4. Confirm pay, buffer, upcoming bills and current balances in the conversation. Include essential expenses and debt minimums. Check the proposal and its assumptions before approval. No money moves.
+5. Home shows the approved budget and recorded progress. Plan lets you adjust obligations. Money offers account updates, entry search and recent imports. Update cleared balances and reserves as payments happen. Settings contains privacy, deletion and sign-out controls.
 
 `pnpm --filter @fin/mobile build` exports the iOS JS bundle. It does not produce a signed iOS binary. From this folder use `pnpm dlx eas-cli login`, `pnpm dlx eas-cli build:configure`, and `pnpm dlx eas-cli build --platform ios --profile preview` for an internal preview after configuring an Expo project, Apple credentials and the environment. Use profile `simulator` for a simulator binary. These external steps require your accounts.
 

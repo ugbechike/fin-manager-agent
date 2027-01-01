@@ -4,9 +4,11 @@
  * Private financial manager
  * OpenAPI spec version: 0.1.0
  */
+import type { AskManager200ReplyCard } from './askManager200ReplyCard';
 import type { AskManager200ReplySuggestedAction } from './askManager200ReplySuggestedAction';
 
 export type AskManager200Reply = {
+  card?: AskManager200ReplyCard;
   /** @maxLength 4000 */
   message: string;
   /** @maxItems 5 */

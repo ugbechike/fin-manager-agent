@@ -10,14 +10,14 @@ export function discovery(message: string, overview: OverviewType): ReplyType {
     questions.push('What are you saving for, how much do you already have, and when would you like to reach it?');
     action = 'goals';
   } else if (!overview.baseline) {
-    response = 'Your goal is saved. Log transactions manually or review an optional statement import, then confirm a baseline before treating spending estimates as verified.';
+    response = 'Your goal is saved. Let’s check what came in and went out. Add statements or tell me about your spending.';
     questions.push('Have you included chequing, savings, credit card and line of credit activity for the same period?');
     action = 'import';
   } else if (!overview.income || !overview.accounts.length) {
     response = 'I need verified balances and your income schedule before proposing a payday allocation.';
     questions.push('What cash is available today, when is your next pay, and what minimum cash buffer do you need?');
   } else {
-    response = 'Your baseline is available. A plan proposal will calculate bill reserves using due dates and verified cash, and flag any shortfall before optional spending.';
+    response = 'I can use your confirmed history to check what’s left after bills and flag any shortfall.';
     questions.push('Are your balances, bill due dates and existing reserves current?');
     action = 'propose-plan';
   }

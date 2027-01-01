@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
-  pick: vi.fn(), remove: vi.fn(), read: vi.fn(), size: 100,
+  pdf:vi.fn(), pick: vi.fn(), remove: vi.fn(), read: vi.fn(), size: 100,
 }));
 vi.mock('expo-document-picker', () => ({ getDocumentAsync: mocks.pick }));
+vi.mock('expo',()=>({requireOptionalNativeModule:()=>mocks.pdf()}));
 vi.mock('react-native', () => ({Platform:{OS:'ios'}}));
 vi.mock('expo-file-system', () => ({ Paths:{document:{uri:'file:///app/Documents/'}}, File: class {
   exists = true;
@@ -10,7 +11,7 @@ vi.mock('expo-file-system', () => ({ Paths:{document:{uri:'file:///app/Documents
   text() { return mocks.read(); }
   delete() { mocks.remove(); }
 } }));
-import { readLocalCsv } from './readCsv';
+import { pickStatements,readLocalCsv } from './readCsv';
 const account = {id:'11111111-1111-4111-8111-111111111111',label:'Savings',currency:'CAD',asOf:'2026-01-01',balance:0} as const;
 describe('local file import boundary', () => {
   beforeEach(() => {
@@ -63,6 +64,20 @@ describe('local file import boundary', () => {
       expect(revoke).toHaveBeenCalledWith('blob:local');
       expect(mocks.remove).not.toHaveBeenCalled();
     } finally { fetch.mockRestore(); revoke.mockRestore(); }
+  });
+  it('reviews mixed batches independently and removes every temporary file',async()=>{
+    mocks.pick.mockResolvedValueOnce({canceled:false,assets:['one.csv','two.pdf','bad.pdf'].map(name=>({name,uri:'file:///app/tmp/'+name}))});
+    const extract=vi.fn().mockResolvedValueOnce('Opening Balance 30.00\nClosing Balance 15.00\nAccount type Savings\nDate Description Amount\n2026-11-01 Netflix PRIVATE -15.00').mockRejectedValueOnce(new Error('private'));
+    mocks.pdf.mockReturnValue({extract});
+    const progress=vi.fn();
+    const batch=await pickStatements('CAD',progress);
+    expect(batch[0].preview?.draft.transactions).toHaveLength(1);
+    expect(batch[1].preview?.label).toBe('Savings');
+    expect(batch[1].preview?.draft.transactions[0].merchant).toBe('Netflix');
+    expect(batch[2].error).toContain('CSV');
+    expect(JSON.stringify(batch)).not.toMatch(/private|file:|two.pdf/i);
+    expect(mocks.remove).toHaveBeenCalledTimes(3);
+    expect(progress).toHaveBeenLastCalledWith(3,3);
   });
   it('cancellation does not read or delete a file', async () => {
     mocks.pick.mockResolvedValueOnce({ canceled: true });

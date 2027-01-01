@@ -4,9 +4,11 @@
  * Private financial manager
  * OpenAPI spec version: 0.1.0
  */
+import type { GetConversations200ItemReplyCard } from './getConversations200ItemReplyCard';
 import type { GetConversations200ItemReplySuggestedAction } from './getConversations200ItemReplySuggestedAction';
 
 export type GetConversations200ItemReply = {
+  card?: GetConversations200ItemReplyCard;
   /** @maxLength 4000 */
   message: string;
   /** @maxItems 5 */

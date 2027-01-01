@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod/v3';
 import * as C from '@fin/api-contracts';
 import { Repository } from '@fin/database';
-import { assessGoals, reconcile, measureProgress, validateStatement } from '@fin/financial-engine';
+import { spendingWindow, assessGoals, reconcile, measureProgress, validateStatement } from '@fin/financial-engine';
 import { createBaseline, dayNow, currencyOf, overview, sameCurrency } from './queries';
 export const REPOSITORY = Symbol('REPOSITORY');
 @Injectable()
@@ -11,6 +11,12 @@ export class FinanceService {
   constructor(@Inject(REPOSITORY) private readonly repo: Repository) {}
   async goalAssessments() { return assessGoals(overview(await this.repo.read()), dayNow()); }
   async overview() { return overview(await this.repo.read()); }
+  async dashboard() {
+    const s = await this.repo.read();
+    const dates = s.transactions.map(row=>row.date).sort();
+    return {imports:s.imports.slice(-50).reverse(),first:dates[0] ?? null,last:dates.at(-1) ?? null,
+      window:spendingWindow(s.plans.find(p=>p.status==='approved'),s.transactions,dayNow())};
+  }
   async transactions(offset: number, limit: number) {
     const state = await this.repo.read();
     return {items: [...state.transactions].sort((a,b) => b.date.localeCompare(a.date)).slice(offset,offset+limit), total: state.transactions.length, offset};

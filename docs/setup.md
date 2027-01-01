@@ -50,14 +50,11 @@ Press `i` for an installed iOS simulator or use an EAS build. `localhost` works 
 
 ## Using it today
 
-1. Sign in; add a goal on Home (target, current amount, desired date and monthly contribution).
-2. In Money, add accounts and verified balances. Credit card/line-of-credit liabilities use negative balances. Do not include credit limits as cash.
-3. In Plan, set income, schedule, holiday adjustments, minimum cash buffer, bills, exact next due dates and already-reserved amounts. Savings account balances are protected from payday spending.
-4. Log history manually or use an optional [CSV import](../packages/statement-parser/README.md). Select an account, review merchants, purposes, categories and statement figures, then approve. PDF extraction is pending. Internal transfers, credit repayments and new borrowing must be classified explicitly.
-5. Confirm the coverage period and baseline once you have reconciled the records. It is immutable; subsequent progress compares confirmed balances with it.
-6. Use Manager for discovery and confirm essential/work expenses and actual usage. Optional AI sharing sends classified intent and selected verified facts/totals, not raw chat or statements. Guided discovery works without an OpenAI key.
-7. Update all balances to the plan date, propose a plan, inspect assumptions/shortages, then explicitly approve it. No money moves. Update bill reserves and next due dates after actual payments; approval does not imply they happened.
-8. Record new transactions, reconcile subsequent imports and update balances/goals to track progress. To erase financial records use the exact deletion confirmation in Money.
+1. Sign in to the private account. Choose whether to share minimized financial context with OpenAI. You can change that choice in Settings on this device.
+2. Choose up to ten [statements](../packages/statement-parser/README.md) or start without them. Check the proposed account and balance for each file. Confirm every transaction before sending it. Debts use negative balances.
+3. In Manager describe a goal, amount, date and monthly contribution. Review the suggested fields and edit any guesses before confirming. Attach statements or log activity manually. Check that the starting dates cover complete history before confirming this permanent starting point.
+4. Confirm pay, buffer, upcoming bills and current balances in the conversation. Include essential expenses and debt minimums. Check the proposal and its assumptions before approval. No money moves.
+5. Home shows the approved budget and recorded progress. Plan lets you adjust obligations. Money offers account updates, entry search and recent imports. Update cleared balances and reserves as payments happen. Settings contains privacy, deletion and sign-out controls.
 
 ## Railway
 

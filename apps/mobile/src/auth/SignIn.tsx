@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Body, Button, Card, Field, Heading, Notice, Page, Title } from '@fin/design-system';
+import {Brand,Landscape} from '../shared/visual';
 import { configured, supabase } from './client';
 export function SignIn() {
   const [email, setEmail] = useState('');
@@ -15,15 +16,13 @@ export function SignIn() {
       else setPassword('');
     } catch { setError('Unable to connect. Please try again.'); } finally { setBusy(false); }
   }
-  return <Page><Heading eyebrow="STILL / PRIVATE FINANCIAL MANAGER" title={"More clarity.\nMore possibility."}
-    subtitle="A thoughtful place to understand your money and make room for what matters." />
-    <Card dark><Title light>Your money, with purpose.</Title><Body light>Start with your goals. Build a plan around your real life. Every change stays in your hands.</Body></Card>
+  return <Page><Brand/><Landscape/><Heading eyebrow="Your private space" title="Welcome back"/>
     {!configured ? <Notice>Setup needed: configure the API URL and Supabase public settings in apps/mobile/.env. Use the private account created by your administrator.</Notice> :
-      <Card><Title>Welcome back</Title><Body>Sign in to your private workspace.</Body>
+      <Card>
         <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
         <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete="current-password" />
         {error && <Notice error>{error}</Notice>}<Button label="Sign in" onPress={signIn} busy={busy} disabled={!email || !password} />
       </Card>}
-    <Body>Private access only. Your original bank statements stay on this device.</Body>
+    <Body>Your original statements stay on this device.</Body>
   </Page>;
 }

@@ -1,6 +1,19 @@
 # Optional on-device statement import
 
-Manual entries can supply the entire history. For a CSV, select a generic account in Money. The parser takes its UUID and currency from the app. Keep original documents out of chat. PDF support is pending a verified on-device extractor. There is no remote fallback.
+Manual entries can supply the entire history. Choose up to ten statements from welcome, the Manager attachment button or Money. The app suggests a type from account_type and a currency from currency when available. Confirm a new account or choose an existing one. Keep original documents out of chat. There is no remote fallback.
+
+## Text PDFs on iOS
+
+PDFKit extracts text locally, up to 8 MB, 40 pages and one million characters. Use an unencrypted text document with an opening balance, closing balance and a Date Description Amount or Date Merchant Amount table. Each row needs an ISO date and a signed decimal amount with two fractional digits. Balances must reconcile. Scans, locked files, unrecognized layouts and unsupported platforms require a local CSV export.
+
+```text
+Account type Chequing
+Currency CAD
+Opening balance 100.00
+Closing balance 90.00
+Date Description Amount
+2026-11-25 Netflix -10.00
+```
 
 ## CSV format
 

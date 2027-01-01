@@ -13,6 +13,8 @@ export class FinanceController {
   constructor(@Inject(FinanceService) private readonly service: FinanceService) {}
   @Get('overview') @ApiOperation({operationId:'getOverview'}) @Contract(C.Overview)
   overview() { return this.service.overview(); }
+  @Get('dashboard') @ApiOperation({operationId:'getDashboard'}) @Contract(C.Dashboard)
+  dashboard() { return this.service.dashboard(); }
   @Get('transactions') @ApiOperation({operationId:'getTransactions'}) @Contract(C.TransactionPage)
   @ApiQuery({name:'offset',required:false,type:Number}) @ApiQuery({name:'limit',required:false,type:Number})
   transactions(@Query('offset',new Validate(z.coerce.number().int().min(0).default(0))) offset: number,

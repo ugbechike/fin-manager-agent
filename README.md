@@ -1,6 +1,6 @@
 # Private Financial Manager
 
-A single-user Expo iOS app and NestJS API for reviewed CSV imports, financial discovery, goals and approved payday allocations. The financial engine is deterministic; AI cannot write financial facts, approve plans or move money.
+A single-user Expo iOS app and NestJS API for reviewed CSV and text PDF imports, financial discovery, goals and approved payday allocations. The financial engine is deterministic; AI cannot write financial facts, approve plans or move money.
 
 ## Run locally
 
@@ -22,9 +22,9 @@ No financial data or credentials are seeded. Sign in with your pre-provisioned S
 
 ## What works
 
-- Home, Plan, Manager and Money tabs; managed sign-in with native SecureStore session storage.
+- Manager-led onboarding with Home, Plan, Money and Settings; managed sign-in with native SecureStore session storage.
 - Goals, accounts, income calendars, essential bills, verified reserves and an immutable baseline.
-- Optional local CSV extraction, reviewed merchant labels, signed balance checks, encrypted statement summaries and manual logging. PDF extraction is pending.
+- Optional local CSV extraction, reviewed merchant labels, signed balance checks, encrypted statement summaries and manual logging. iOS PDFKit handles supported text tables.
 - Semimonthly, monthly and biweekly pay calendars; business-day adjustments; due-date-aware bill reserves, shortage detection and goal allocations.
 - Private guided discovery; optional minimized OpenAI Responses workflow with strict structured output and read-only tools.
 - Confirmed financial context, versioned proposals and separate plan approval; balance-based progress reporting and deletion.

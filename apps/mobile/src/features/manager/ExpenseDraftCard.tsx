@@ -20,11 +20,11 @@ export function ExpenseDraftCard({ draft, accounts, onDone, onCancel }: {
       await action.mutateAsync({ url: '/transactions', data: input, response: ImportResult }); onDone();
     } catch (e) { setError(safeError(e)); }
   }
-  return <Card><Title>Review this expense</Title><Notice>This draft was prepared on your device. Nothing has been saved or sent to the model.</Notice>
+  return <Card><Title>Review this expense</Title>
     <Row label={`${draft.category} · ${draft.date}`} value={account ? money(draft.amount, account.currency) : `${(draft.amount / 100).toFixed(2)} · choose currency via account`} />
     <Body>Choose the account that paid this expense.</Body>
     {accounts.map((item, index) => <Button key={item.id} secondary={accountId !== item.id} label={`${item.label} ${index + 1} · ${item.currency}`} onPress={() => setAccountId(item.id)} />)}
-    {accounts.length === 0 && <Notice>Add an account in Money before logging this expense.</Notice>}
+    {accounts.length === 0 && <Notice>Confirm an account first.</Notice>}
     <Field label="Occurrence (if the same amount happened again today)" value={occurrence} onChangeText={setOccurrence} keyboardType="number-pad" />
     {error && <Notice error>{error}</Notice>}
     <Button label="Confirm & log this expense" onPress={confirm} disabled={!account} busy={action.isPending} />

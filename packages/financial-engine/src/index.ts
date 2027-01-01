@@ -1,4 +1,5 @@
 export * from './dates';
+export * from './dashboard';
 export * from './money';
 export * from './statement';
 export * from './history';

@@ -2,7 +2,7 @@ import React, { PropsWithChildren } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { colors } from './tokens';
 export function Page({ children }: PropsWithChildren) {
-  return <ScrollView style={s.page} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+  return <ScrollView automaticallyAdjustKeyboardInsets style={s.page} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
     <View style={s.width}>{children}</View>
   </ScrollView>;
 }
@@ -51,18 +51,18 @@ export function Notice({ children, error = false }: PropsWithChildren<{ error?: 
     <Text style={[s.body, error && { color: colors.danger }]}>{children}</Text></View>;
 }
 export function Row({ label, value }: { label: string; value: string }) {
-  return <View style={s.row}><Text style={s.body}>{label}</Text><Text style={s.rowValue}>{value}</Text></View>;
+  return <View style={s.row}><Text style={[s.body,{flexShrink:1}]}>{label}</Text><Text style={s.rowValue}>{value}</Text></View>;
 }
 const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.paper }, content: { padding: 24, paddingBottom: 48 },
-  width: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 18 },
-  heading: { gap: 10, paddingVertical: 16 }, eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 2.4, color: colors.muted },
-  title: { fontSize: 38, letterSpacing: -1.4, lineHeight: 43, fontWeight: '500', color: colors.ink },
+  page: { flex: 1, backgroundColor: colors.paper }, content: { padding: 20, paddingBottom: 42 },
+  width: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 14 },
+  heading: { gap: 7, paddingVertical: 4 }, eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 2.4, color: colors.muted },
+  title: { fontSize: 32, letterSpacing: -1, lineHeight: 37, fontWeight: '500', color: colors.ink },
   subtitle: { color: colors.muted, fontSize: 16, lineHeight: 24 },
-  card: { padding: 24, backgroundColor: colors.surface, borderRadius: 20, borderColor: colors.line, borderWidth: 1, gap: 16 },
-  dark: { backgroundColor: colors.forest, borderColor: colors.forest }, cardTitle: { fontSize: 21, fontWeight: '600', color: colors.ink },
-  body: { fontSize: 15, lineHeight: 23, color: colors.muted }, light: { color: colors.white },
-  amount: { fontSize: 39, letterSpacing: -1.3, fontWeight: '500', color: colors.ink, fontVariant: ['tabular-nums'] },
+  card: { padding: 17, backgroundColor: colors.surface, borderRadius: 20, borderColor: colors.line, borderWidth: 1, gap: 12 },
+  dark: { backgroundColor: colors.forest, borderColor: colors.forest }, cardTitle: { fontSize: 19, fontWeight: '600', color: colors.ink },
+  body: { fontSize: 15, lineHeight: 21, color: colors.muted }, light: { color: colors.white },
+  amount: { fontSize: 34, letterSpacing: -1.3, fontWeight: '500', color: colors.ink, fontVariant: ['tabular-nums'] },
   button: { paddingHorizontal: 19, minHeight: 50, paddingVertical: 14, borderRadius: 12, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' },
   buttonText: { color: colors.white, fontSize: 15, fontWeight: '600' }, secondary: { backgroundColor: colors.sage },
   secondaryText: { color: colors.forest }, disabled: { opacity: 0.5 }, pressed: { opacity: 0.8 },
@@ -74,5 +74,5 @@ const s = StyleSheet.create({
   selected: { backgroundColor: colors.forest }, choiceText: { color: colors.forest, fontSize: 13 },
   notice: { borderRadius: 12, padding: 16, backgroundColor: colors.sage }, error: { backgroundColor: colors.dangerSoft },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, alignItems: 'center' },
-  rowValue: { color: colors.ink, fontWeight: '600', fontSize: 15, flexShrink: 1, textAlign: 'right' },
+  rowValue: { color: colors.ink, fontWeight: '600', fontSize: 15, flexShrink: 0, maxWidth:'58%', textAlign: 'right' },
 });

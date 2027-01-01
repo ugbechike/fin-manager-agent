@@ -7,12 +7,12 @@ export function usePlanActions() {
   const [error, setError] = useState('');
   async function propose(date: string) {
     setError('');
-    try { await action.mutateAsync({ url: '/plans', data: ProposalInput.parse({ date, confirmedBalances: true }), response: Plan }); }
+    try { await action.mutateAsync({ url: '/plans', data: ProposalInput.parse({ date, confirmedBalances: true }), response: Plan }); return true; }
     catch (e) { setError(safeError(e)); }
   }
   async function approve(id: string) {
     setError('');
-    try { await action.mutateAsync({ url: `/plans/${id}/approval`, data: { approved: true }, response: Plan }); }
+    try { await action.mutateAsync({ url: `/plans/${id}/approval`, data: { approved: true }, response: Plan }); return true; }
     catch (e) { setError(safeError(e)); }
   }
   return { propose, approve, error, busy: action.isPending };

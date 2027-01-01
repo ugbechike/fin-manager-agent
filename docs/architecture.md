@@ -8,11 +8,17 @@ NestJS controllers authenticate, validate and delegate to domain services. Zod c
 
 ## Optional statement ingestion
 
-Manual history remains available. The mobile picker passes bounded text to a local TransactionSource. CSV is enabled. PDF has no verified local adapter and fails closed. The draft contains only strict transaction rows and a statement summary. A shared catalog maps recognizable prefixes to business labels, independent of reviewed category and purpose. Unknown names disappear. Signed minor units encode direction without a second mutable sign field. The app distinguishes explicit periods from observed activity dates.
+Manual history remains available. The mobile picker passes bounded text to a local TransactionSource. Batch CSV and supported iOS text PDFs share a normalized review draft. The local StillPDF Expo module uses PDFKit and rejects locked or image-only pages. The deterministic parser requires a known table and reconcilable balances. A placeholder account UUID never leaves the app. The user confirms an existing account or explicitly creates one before separately approving the rows. The draft contains only strict transaction rows and a statement summary. A shared catalog maps recognizable prefixes to business labels, independent of reviewed category and purpose. Unknown names disappear. Signed minor units encode direction without a second mutable sign field. The app distinguishes explicit periods from observed activity dates.
 
 The picker releases temporary resources before displaying the draft. Editing a row resets approval and recalculates occurrence numbers. On approval the financial engine checks dates, account, currency, occurrence and balance arithmetic locally. The authenticated API repeats validation before reconciling exact matches and persisting the batch atomically. The existing encrypted imports kind stores a summary per account and period. Repeated metadata must agree. Interest and minimum payment summaries never become ledger entries. See the [CSV guide](../packages/statement-parser/README.md) for edge cases.
 
 Monthly recurrence groups use account, kind, category and normalized merchant. Unknown merchants fall back to equal amounts. The latest uninterrupted run of charges 20–40 days apart is a candidate. Overlapping user-classified subscriptions and changed prices prompt questions. The manager uses at most 24 candidates and six observed months. Spending comparisons require consecutive full months in confirmed baseline coverage. A pattern cannot confirm usage, purpose or a new memory.
+
+## Guided interaction
+
+Onboarding stores a user-scoped AI choice locally in SecureStore. Missing consent defaults to guided discovery. Each manager request uses the current choice. The model receives a typed summary of the current request and up to five recent AI-enabled turns, plus selected financial state. Suggested card types are closed enums. The app independently constructs editable drafts and gates writes behind explicit buttons and shared schemas. Validated complete replies are displayed after the tool loop. No raw token stream is displayed.
+
+GET /dashboard returns the last 50 statement summaries, activity bounds and the current approved spending window. The engine subtracts logged net spending after the confirmed closing date through today. It stops reporting a remaining budget at the next payday. Older allocations remain dated snapshots. Goal bars show reported progress only.
 
 ## Storage and discovery
 

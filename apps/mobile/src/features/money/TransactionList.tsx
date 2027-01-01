@@ -1,19 +1,27 @@
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { apiFetch } from '@fin/api-client';
-import { TransactionPage } from '@fin/api-contracts';
-import { Body, Button, Card, Row, Title } from '@fin/design-system';
-import { money } from '../../shared/format';
-import { LoadState } from '../../shared/LoadState';
-export function TransactionList() {
-  const [offset, setOffset] = useState(0);
-  const query = useQuery({ queryKey: ['transactions', offset], queryFn: async () =>
-    TransactionPage.parse(await apiFetch({ url: `/transactions?offset=${offset}&limit=20`, method: 'GET' })) });
-  return <Card><Title>Your transaction history</Title><LoadState loading={query.isPending} error={query.isError} retry={() => query.refetch()} />
-    {query.data?.items.length === 0 && <Body>Your history will appear here after your first import or manual entry.</Body>}
-    {query.data?.items.map(item => <React.Fragment key={item.id}><Row label={`${item.date} · ${item.category}`} value={money(item.amount, item.currency)} />
-      <Body>{item.merchant && item.merchant + ' · '}{item.kind} · {item.source}{item.reconciled ? ' · reconciled' : ''}</Body></React.Fragment>)}
-    {offset > 0 && <Button secondary label="Newer transactions" onPress={() => setOffset(offset - 20)} />}
-    {query.data && offset + 20 < query.data.total && <Button secondary label="Older transactions" onPress={() => setOffset(offset + 20)} />}
+import React,{useState} from 'react';
+import {useInfiniteQuery} from '@tanstack/react-query';
+import {apiFetch} from '@fin/api-client';
+import {TransactionPage} from '@fin/api-contracts';
+import {Body,Button,Card,Choices,Field,Row,Title} from '@fin/design-system';
+import {money} from '../../shared/format';
+import {LoadState} from '../../shared/LoadState';
+export function TransactionList(){
+  const [term,search]=useState(''),[filter,choose]=useState('All');
+  const query=useInfiniteQuery({queryKey:['transactions'],initialPageParam:0,
+    queryFn:async({pageParam})=>TransactionPage.parse(await apiFetch({url:'/transactions',params:{offset:pageParam,limit:50}})),
+    getNextPageParam:last=>last.offset+last.items.length<last.total?last.offset+last.items.length:undefined});
+  const results=query.data?.pages.flatMap(page=>page.items).filter(t=>
+    (filter==='All'||(filter==='Debit'?t.amount<0:t.amount>0))&&
+    [t.merchant,t.date,t.kind,t.category,money(t.amount,t.currency)].join(' ').toLowerCase().includes(term.trim().toLowerCase()));
+  return <Card><Title>Transactions</Title>
+    <Field label="Search loaded activity" placeholder="Business, date or category" value={term} onChangeText={search}/>
+    <Choices label="Direction" values={['All','Debit','Credit']} value={filter} onChange={choose}/>
+    <LoadState loading={query.isPending} error={query.isError} retry={()=>query.refetch()}/>
+    {!results?.length&&<Body>No matching entries loaded.</Body>}
+    {results?.map(t=><React.Fragment key={t.id}>
+      <Row label={t.merchant??t.category} value={money(t.amount,t.currency)}/>
+      <Body>{t.date} · {t.kind} · {t.category}{t.reconciled?' · matched':''}</Body>
+    </React.Fragment>)}
+    {query.hasNextPage&&<Button secondary label="Load older entries" busy={query.isFetchingNextPage} onPress={()=>void query.fetchNextPage()}/>}
   </Card>;
 }

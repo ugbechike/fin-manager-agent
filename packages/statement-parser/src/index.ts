@@ -1,9 +1,11 @@
+import { validateStatement } from '@fin/financial-engine';
 export { validateStatement } from '@fin/financial-engine';
 import Decimal from 'decimal.js';
 import { z } from 'zod/v3';
 import { type StatementType, Currency, Id, TransactionInput, Category, TransactionKind } from '@fin/api-contracts';
 import { merchantName } from './merchant';
 import { extractMetadata } from './metadata';
+import { pdfRows } from './pdf';
 import { readCsv } from './csv';
 export type NormalizedTransaction = z.infer<typeof TransactionInput>;
 type ProfileCurrency = z.infer<typeof Currency>;
@@ -59,11 +61,30 @@ export function numberOccurrences(rows: NormalizedTransaction[]) {
   });
 }
 export const csvSource = {extract: extractCsv, parse: parseStatement};
-const sources: Record<'csv'|'pdf', TransactionSource | null> = {csv: csvSource, pdf: null};
+const sources: Record<'csv'|'pdf', TransactionSource | null> = {csv: csvSource, pdf:{extract:(text,id,currency)=>{
+  try {return extractCsv(pdfRows(text),id,currency);} catch {throw new Error('Unsupported PDF layout');}
+}}};
 export function extractStatement(format: 'csv'|'pdf', content: string, accountId: string, currency: ProfileCurrency) {
   const source = sources[format];
   if (!source) throw new Error('PDF extraction unavailable on this device');
   return source.extract(content, accountId, currency);
+}
+export function previewStatement(format:'pdf'|'csv',text:string,fallback:ProfileCurrency='CAD'){
+  const input=format==='pdf'?pdfRows(text):text;
+  const [header,...rows]=readCsv(input.replace(/^\uFEFF/,''));
+  const keys=header.map(h=>h.trim().toLowerCase().replace(/[ -]+/g,'_'));
+  function distinct(column:string){
+    const values=new Set(rows.map(row=>row[keys.indexOf(column)]?.trim()).filter(Boolean));
+    if(values.size>1)throw new Error('Split accounts or currencies into separate files');
+    return [...values][0];
+  }
+  const type=distinct('account_type')?.toLowerCase();
+  const label=type==='checking'?'Chequing' as const:
+    (['Chequing','Savings','Credit card','Line of credit'] as const).find(t=>t.toLowerCase()===type);
+  const currency=Currency.parse(distinct('currency')||fallback);
+  const draft=extractCsv(input,'00000000-0000-4000-8000-000000000000',currency);
+  validateStatement(draft.transactions,draft.statement);
+  return {draft,label,currency,explicitCurrency:!!distinct('currency')};
 }
 export function parseStatement(csv: string, accountId: string, currency: ProfileCurrency) {
   return csvSource.extract(csv, accountId, currency).transactions;

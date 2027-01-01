@@ -953,6 +953,160 @@
         ]
       }
     },
+    "/dashboard": {
+      "get": {
+        "operationId": "getDashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "imports": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "accountId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "CAD",
+                              "USD"
+                            ]
+                          },
+                          "statement": {
+                            "type": "object",
+                            "properties": {
+                              "from": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                              },
+                              "to": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                              },
+                              "periodSource": {
+                                "type": "string",
+                                "enum": [
+                                  "statement",
+                                  "transactions"
+                                ]
+                              },
+                              "openingBalance": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              },
+                              "closingBalance": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              },
+                              "interestCharges": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000000000000
+                              },
+                              "minimumPayment": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000000000000
+                              }
+                            },
+                            "required": [
+                              "from",
+                              "to",
+                              "periodSource"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "accountId",
+                          "currency",
+                          "statement"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 50
+                    },
+                    "window": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "spent": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        },
+                        "remaining": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to",
+                        "spent",
+                        "remaining"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "first": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "nullable": true
+                    },
+                    "last": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "imports",
+                    "window",
+                    "first",
+                    "last"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/transactions": {
       "get": {
         "operationId": "getTransactions",
@@ -3200,6 +3354,19 @@
                       "reply": {
                         "type": "object",
                         "properties": {
+                          "card": {
+                            "type": "string",
+                            "enum": [
+                              "goal",
+                              "cash",
+                              "history",
+                              "income",
+                              "bill",
+                              "review",
+                              "plan",
+                              "none"
+                            ]
+                          },
                           "message": {
                             "type": "string",
                             "maxLength": 4000
@@ -3829,6 +3996,19 @@
                     "reply": {
                       "type": "object",
                       "properties": {
+                        "card": {
+                          "type": "string",
+                          "enum": [
+                            "goal",
+                            "cash",
+                            "history",
+                            "income",
+                            "bill",
+                            "review",
+                            "plan",
+                            "none"
+                          ]
+                        },
                         "message": {
                           "type": "string",
                           "maxLength": 4000

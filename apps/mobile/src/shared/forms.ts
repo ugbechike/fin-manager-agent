@@ -7,17 +7,17 @@ const currency = { key: 'currency', label: 'Currency', values: ['CAD', 'USD'], i
 const amount = (key: string, label: string): FieldSpec => ({ key, label, kind: 'money' });
 const date = (key: string, label: string): FieldSpec => ({ key, label, kind: 'date', initial: today() });
 export const accountForm: FormSpec = {
-  title: 'Add an account', description: 'Use a generic label, never an account number. Enter debt balances as negative amounts. Balances must include cleared activity as of this date. Savings account balances stay protected; payday plans allocate only chequing cash.',
+  title: 'Add an account', description: 'Enter the cleared balance. Use negative amounts for debts.',
   path: '/accounts', schema: AccountInput, fields: [
     { key: 'label', label: 'Account type', values: AccountInput.shape.label.options, initial: 'Chequing' },
     amount('balance', 'Current balance'), currency, date('asOf', 'Balance verified on (YYYY-MM-DD)'),
   ],
 };
 export const goalForm: FormSpec = {
-  title: 'What are you working towards?', description: 'Your target is a starting point. The manager will help assess a realistic path.',
+  title: 'What are you working towards?', description: 'Check the details before saving.',
   path: '/goals', schema: GoalInput, fields: [
     { key: 'purpose', label: 'Purpose', values: GoalInput.shape.purpose.options, initial: 'emergency' },
-    amount('target', 'Target amount'), amount('current', 'Progress already made (saved or debt reduced)'), amount('monthlyContribution', 'Planned monthly contribution'),
+    amount('target', 'Target amount'), amount('current', 'Already saved or repaid'), amount('monthlyContribution', 'Planned monthly contribution'),
     date('targetDate', 'Desired date (YYYY-MM-DD)'), currency,
   ],
 };
@@ -33,7 +33,7 @@ export const incomeForm: FormSpec = {
   ],
 };
 export const obligationForm: FormSpec = {
-  title: 'Set aside for a bill', description: 'Enter the next unpaid due date and only a reserve you have verified. Reserves must already be held in chequing. Savings balances remain protected; do not count the same reserve in both accounts.',
+  title: 'Set aside for a bill', description: 'Use the next unpaid date and money already set aside in chequing.',
   path: '/obligations', schema: ObligationInput, fields: [
     { key: 'label', label: 'Bill', values: ObligationInput.shape.label.options, initial: 'Rent' },
     amount('amount', 'Amount due'), amount('reserved', 'Already reserved'), date('dueDate', 'Next due date (YYYY-MM-DD)'),
@@ -42,9 +42,9 @@ export const obligationForm: FormSpec = {
   ],
 };
 export const baselineForm: FormSpec = {
-  title: 'Confirm your starting point', description: 'Import and review your history first. Confirm that this period is complete. Your baseline is immutable.',
+  title: 'Confirm your starting point', description: 'Check that all activity for these dates is included. This starting point is permanent.',
   path: '/baseline', schema: BaselineInput, fields: [date('from', 'Period starts (YYYY-MM-DD)'), date('to', 'Period ends (YYYY-MM-DD)')],
-  fixed: { confirmed: true }, submit: 'Confirm complete history & save baseline',
+  fixed: { confirmed: true }, submit: 'Confirm complete history',
 };
 export const reviewForm: FormSpec = {
   title: 'Make room for real life', description: 'Payments do not tell us whether a service is useful. Confirm how you use this category and what should happen next.',
