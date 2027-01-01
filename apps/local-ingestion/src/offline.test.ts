@@ -116,3 +116,30 @@ it('numbers encrypted exports in the chosen folder, ignores JSON on reruns and p
     rmSync(stage,{recursive:true,force:true});
   }
 });
+
+import {unlock,previewData,seal} from './export';
+import {readEncrypted} from './preview';
+it('previews the exact export without granting approval or writing a plaintext copy',()=>{
+  const dir=mkdtempSync(join(tmpdir(),'Still preview '));
+  try{
+    const item=make(),password=crypto.randomUUID()+'é';
+    item.approved=false;
+    const before=previewData([item]);
+    expect(()=>seal([item],password)).toThrow('Privacy check');
+    item.approved=true;
+    const path=writeExport([item],password,dir);
+    const saved=readEncrypted(path);
+    expect(unlock(saved,password.normalize('NFD'))).toEqual(before);
+    expect(readEncrypted(path)).toBe(saved);
+    expect(readdirSync(dir)).toHaveLength(1);
+    expect(saved).not.toContain('FABLE');
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+it('rejects bad passwords, altered envelopes, unknown versions and invalid file sizes',()=>{
+  const key=crypto.randomUUID(),file=seal([make()],key);
+  const envelope=JSON.parse(file);
+  expect(()=>unlock(file,crypto.randomUUID())).toThrow();
+  for(const change of [{tag:Buffer.alloc(16).toString('base64')},{nonce:'?'},{version:2},{raw:'unsafe'}])
+    expect(()=>unlock(JSON.stringify({...envelope,...change}),key)).toThrow();
+  expect(()=>unlock('x'.repeat(4000001),key)).toThrow();
+});

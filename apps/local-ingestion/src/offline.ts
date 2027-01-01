@@ -1,3 +1,4 @@
+import {previewFile} from './preview';
 import {exportPassword,finishFolder} from './folder';
 import {benchmark} from './doctor';
 import {verify} from './runtime';
@@ -11,6 +12,7 @@ import type {Item} from './extract';
 
 async function main(){
   const [mode,...args]=process.argv.slice(2);
+  if(mode==='preview'){previewFile(args[1]);return;}
   const store=vault();
   if(mode==='cancel'){
     if(ask('Type DELETE to discard only the encrypted review batch:')==='DELETE')store.clear();

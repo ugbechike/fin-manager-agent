@@ -1,5 +1,13 @@
 # Still on an offline Mac
 
+## Preview an export
+
+Double-click `Preview.command`, choose a Still JSON file and enter the export password. To preview before saving, type `JSON` at the final privacy prompt in `Still.command`. Closing this preview returns to the privacy prompt. Only SAVE or completing the detailed review authorizes export.
+
+The read-only viewer shows the formatted payload in a private terminal screen. Amounts are in cents. Press Return to page forward, type B to go back, / followed by a merchant name to search, N for another match or Q to close. Press Return after each command. The viewer runs offline and writes no decrypted file. Avoid recording or sharing your screen. Terminal capture and OS memory management are outside Still’s control.
+
+The command-line equivalent is `pnpm ingest:preview "$HOME/Documents/StillDocs/Still-0001.json"`.
+
 ## Choose a folder
 
 1. Double-click `Still.command` in the project folder. Select a local folder containing 1–15 statement PDFs. If Documents syncs with iCloud, choose an unsynced folder to keep the originals on your Mac.

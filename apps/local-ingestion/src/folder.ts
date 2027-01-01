@@ -1,7 +1,8 @@
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {state} from './vault';
-import {seal} from './export';
+import {showJson} from './preview';
+import {seal,previewData} from './export';
 import type {Item} from './extract';
 import {review} from './review';
 import {ask,privateScreen,write} from './terminal';
@@ -25,8 +26,9 @@ export function checkLabels(items:Item[]){
       write('\x1b[2J\x1b[HCheck business names and descriptions for personal details.\n');
       write(labels.slice(offset,offset+size).join('\n')+'\n');
       const last=offset+size>=labels.length;
-      const answer=ask(last?'Type SAVE if safe, EDIT to change details or CANCEL to stop.':
+      const answer=ask(last?'SAVE if safe · JSON to preview · EDIT to change details · CANCEL to stop':
         'Press Return for more, EDIT to change details or CANCEL to stop.').toUpperCase();
+      if(last&&answer==='JSON'){showJson(previewData(items));continue;}
       if(answer==='CANCEL'||answer==='EDIT'||(last&&answer==='SAVE'))return answer;
       if(!last&&!answer)offset+=size;
     }
