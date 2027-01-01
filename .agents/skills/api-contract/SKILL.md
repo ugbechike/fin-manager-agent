@@ -11,4 +11,4 @@ Edit packages/api-contracts as the single source. Add @Contract on Nest endpoint
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Accept only opaque private merchant IDs for new writes. Keep dynamic merchant words on the device. Reject unknown statement fields, file references and arbitrary merchant strings. Preserve existing signed minor units and legacy transactions. Regenerate the API client whenever schemas change.
+Use AnalysisInput only for reviewed, redacted page arrays. Keep final ReviewedDocument free of pages and observations. New normalized evidence belongs only on the verified import route. Maintain opaque IDs for local-only import. Regenerate the client and verify response parsing.

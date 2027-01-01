@@ -5,6 +5,7 @@ import * as C from '@fin/api-contracts';
 import { Repository } from '@fin/database';
 import { spendingWindow, assessGoals, reconcile, measureProgress, validateStatement } from '@fin/financial-engine';
 import { createBaseline, dayNow, currencyOf, overview, sameCurrency } from './queries';
+import {saveReviewed} from './verified';
 export const REPOSITORY = Symbol('REPOSITORY');
 @Injectable()
 export class FinanceService {
@@ -64,10 +65,20 @@ export class FinanceService {
       return item;
     });
   }
+  async verified(input:C.Reviewed){
+    return this.repo.update(s=>{
+      try{return saveReviewed(s,input);}
+      catch(error){
+        if(error instanceof BadRequestException)throw error;
+        throw new BadRequestException('Check the statement totals and entries.');
+      }
+    });
+  }
   async import(input: z.infer<typeof C.ImportInput>) { return this.addTransactions(input.transactions,'csv',input.statement); }
   async manual(input: z.infer<typeof C.TransactionInput>) { return this.addTransactions([input],'manual'); }
   private async addTransactions(inputs: z.infer<typeof C.TransactionInput>[], source: 'manual'|'csv', statement?: C.StatementType) {
     return this.repo.update(s => {
+      if(statement?.sourceImportId)throw new BadRequestException('Review the document first.');
       for (const item of inputs) {
         const account = s.accounts.find(a => a.id === item.accountId);
         if (!account || account.currency !== item.currency) throw new BadRequestException('Select an account with matching currency.');

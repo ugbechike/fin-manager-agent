@@ -6,6 +6,7 @@
  */
 import type { GetOverview200HistoryMonthlyItem } from './getOverview200HistoryMonthlyItem';
 import type { GetOverview200HistorySpendingTrend } from './getOverview200HistorySpendingTrend';
+import type { GetOverview200HistoryDetail } from './getOverview200HistoryDetail';
 
 export type GetOverview200History = {
   /** @maxItems 6 */
@@ -14,6 +15,7 @@ export type GetOverview200History = {
   unclassified: boolean;
   /** @minimum 0 */
   billsBeforePayday: number;
+  detail?: GetOverview200HistoryDetail;
   /**
    * @minimum -1000000000000
    * @maximum 1000000000000

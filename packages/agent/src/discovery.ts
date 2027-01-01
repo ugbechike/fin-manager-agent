@@ -29,6 +29,10 @@ export function discovery(message: string, overview: OverviewType): ReplyType {
     questions.push('Your confirmed household and work needs are protected. Are there optional expenses you would like to review?');
   }
   const history = overview.history;
+  if(intent==='statement-analysis'&&history?.detail?.coverage.length){
+    response='I’ve reviewed the history you saved. Let’s check what might be missing before planning.';
+    if(history.detail.unpairedMovements)questions.unshift('Which transfers or repayments involve an account that is missing from this history?');
+  }
   if (history?.spendingTrend && (intent === 'budget-management' || intent === 'expense-optimization')) {
     response += ` Spending was ${history.spendingTrend} across the last two comparable full months in your confirmed period.`;
     if (history.spendingTrend === 'higher') questions.push('Which increases were one-time costs, and which could you redirect toward savings?');

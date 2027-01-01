@@ -9,3 +9,5 @@ export * from './projections';
 export * from './goals';
 export * from './goal-assessment';
 export * from './progress';
+export * from './evidence';
+export * from './reviewed';

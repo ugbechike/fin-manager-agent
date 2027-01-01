@@ -8,6 +8,11 @@ import type { GetOverview200RecurringItemCategory } from './getOverview200Recurr
 import type { GetOverview200RecurringItemMerchant } from './getOverview200RecurringItemMerchant';
 
 export type GetOverview200RecurringItem = {
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  merchantName?: string;
   category: GetOverview200RecurringItemCategory;
   merchant?: GetOverview200RecurringItemMerchant;
   /**

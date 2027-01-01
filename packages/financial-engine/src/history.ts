@@ -1,5 +1,6 @@
 import { addDays, addMonths } from './dates';
 import { HistorySignals, type TransactionType, type ObligationType, type StatementType } from '@fin/api-contracts';
+import {insights} from './insights';
 import { summarize } from './transactions';
 import { oneCurrency } from './money';
 
@@ -24,7 +25,7 @@ export function historySignals(rows: TransactionType[], statements: StatementTyp
     current.spending < previous.spending ? 'lower' : 'unchanged';
   const latest = [...statements].sort((a,b) => b.to.localeCompare(a.to))[0];
   return HistorySignals.parse({
-    monthly, spendingTrend,
+    monthly, spendingTrend,detail:insights(rows,statements),
     unclassified: rows.some(row => row.category === 'other' && row.kind === 'expense'),
     billsBeforePayday: payday ? bills.filter(b => b.dueDate <= payday && b.amount > b.reserved).length : 0,
     latestInterest: latest?.interestCharges, latestMinimum: latest?.minimumPayment,

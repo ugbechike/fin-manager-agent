@@ -11,4 +11,4 @@ Review managed JWT signature/issuer/audience/allowlist validation, strict input 
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Trace statement bytes from picker through cleanup. Require closed merchant values, strict nested requests, single-account reconciliation, encrypted summaries and redacted model tools. Test source preservation and failure paths with synthetic data.
+Test hidden PDF text, metadata, annotation masking, personal identifiers, reviewed text, approval invalidation, cancellation and secure disposal. Prevent payload logging. Keep normalized evidence in encrypted records only. Never forward labels or rows into the manager.

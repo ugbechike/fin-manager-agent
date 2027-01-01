@@ -11,4 +11,4 @@ Maintain deterministic cases in evals/ and packages/agent. Mock Responses output
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Exercise merchant injection, missing coverage, overlapping services and cost changes. Assert that tools omit merchant labels, identifiers and rows. Treat patterns as questions and protect confirmed needs.
+Exercise prompt injection in documents with a tool-free interpreter. Check review_history and review_recurring for aggregate-only context. Run the optional synthetic check-documents probe only with authorized live model access.

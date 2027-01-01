@@ -59,9 +59,9 @@ describe('bounded financial manager', () => {
   });
   it('isolates merchant labels, rejects injection and requests clarification',async()=>{
     const overview = overviewFixture();
-    overview.recurring = [{category:'other',merchant:'Netflix',previousAmount:200,amount:300,count:2,needsReview:true}];
+    overview.recurring = [{category:'other',merchant:'Netflix',merchantName:'Synthetic Merchant',previousAmount:200,amount:300,count:2,needsReview:true}];
     const result = executeReadTool('review_recurring','{}',overview);
-    expect(JSON.stringify(result)).not.toContain('Netflix');
+    expect(JSON.stringify(result)).not.toMatch(/Netflix|Synthetic Merchant/);
     expect(result).toMatchObject({candidates:[{previousAmount:200,merchantMatched:true}]});
     const guided = await new FinancialManager().reply('Review transactions',overview,false);
     expect(guided.questions.join(' ')).toMatch(/unclassified/);

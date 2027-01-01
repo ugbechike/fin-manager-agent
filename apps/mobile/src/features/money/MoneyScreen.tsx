@@ -10,14 +10,16 @@ import {editForm} from '../../shared/editForm';
 import {LoadState} from '../../shared/LoadState';
 import {money} from '../../shared/format';
 import {Pill} from '../../shared/visual';
+import {usePreferences} from '../onboarding/Preferences';
 import {ImportFlow} from './ImportFlow';
 import {TransactionList} from './TransactionList';
 export default function MoneyScreen(){
+  const {ai}=usePreferences();
   const query=useOverview(),history=useDashboard();
   const [form,setForm]=useState<FormSpec>();
   const [upload,setUpload]=useState(false);
   const [open,setOpen]=useState(false);
-  if(upload)return <ImportFlow close={()=>setUpload(false)} done={()=>{setUpload(false);router.push('/manager');}}/>;
+  if(upload)return <ImportFlow share={ai} close={()=>setUpload(false)} done={()=>{setUpload(false);router.push('/manager');}}/>;
   if(form)return <Page><EntryForm spec={form} onClose={()=>setForm(undefined)}/></Page>;
   return <Page><Heading eyebrow="Still" title="Money"/>
     <Button label="Add statements" onPress={()=>setUpload(true)}/>

@@ -19,6 +19,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AnalyseDocument200,
+  AnalyseDocumentBody,
   ApprovePlan200,
   ApprovePlanBody,
   AskManager200,
@@ -46,6 +48,8 @@ import type {
   LogTransactionBody,
   ProposePlan200,
   ProposePlanBody,
+  SaveVerifiedDocument200,
+  SaveVerifiedDocumentBody,
   SetIncome200,
   SetIncomeBody,
   UpdateAccount200,
@@ -62,6 +66,65 @@ import { apiFetch } from '../transport';
 
 
 
+
+export const analyseDocument = (
+    analyseDocumentBody: AnalyseDocumentBody,
+ signal?: AbortSignal
+) => {
+
+
+      return apiFetch<AnalyseDocument200>(
+      {url: `/documents/analyse`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: analyseDocumentBody, signal
+    },
+      );
+    }
+
+
+
+export const getAnalyseDocumentMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyseDocument>>, TError,{data: AnalyseDocumentBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof analyseDocument>>, TError,{data: AnalyseDocumentBody}, TContext> => {
+
+const mutationKey = ['analyseDocument'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof analyseDocument>>, {data: AnalyseDocumentBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  analyseDocument(data,)
+        }
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnalyseDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof analyseDocument>>>
+    export type AnalyseDocumentMutationBody = AnalyseDocumentBody
+    export type AnalyseDocumentMutationError = unknown
+
+    export const useAnalyseDocument = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyseDocument>>, TError,{data: AnalyseDocumentBody}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof analyseDocument>>,
+        TError,
+        {data: AnalyseDocumentBody},
+        TContext
+      > => {
+
+      const mutationOptions = getAnalyseDocumentMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
 
 export const getOverview = (
 
@@ -783,6 +846,65 @@ const {mutation: mutationOptions} = options ?
       > => {
 
       const mutationOptions = getUpdateObligationMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+
+export const saveVerifiedDocument = (
+    saveVerifiedDocumentBody: SaveVerifiedDocumentBody,
+ signal?: AbortSignal
+) => {
+
+
+      return apiFetch<SaveVerifiedDocument200>(
+      {url: `/imports/verified`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: saveVerifiedDocumentBody, signal
+    },
+      );
+    }
+
+
+
+export const getSaveVerifiedDocumentMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveVerifiedDocument>>, TError,{data: SaveVerifiedDocumentBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof saveVerifiedDocument>>, TError,{data: SaveVerifiedDocumentBody}, TContext> => {
+
+const mutationKey = ['saveVerifiedDocument'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveVerifiedDocument>>, {data: SaveVerifiedDocumentBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveVerifiedDocument(data,)
+        }
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveVerifiedDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof saveVerifiedDocument>>>
+    export type SaveVerifiedDocumentMutationBody = SaveVerifiedDocumentBody
+    export type SaveVerifiedDocumentMutationError = unknown
+
+    export const useSaveVerifiedDocument = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveVerifiedDocument>>, TError,{data: SaveVerifiedDocumentBody}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveVerifiedDocument>>,
+        TError,
+        {data: SaveVerifiedDocumentBody},
+        TContext
+      > => {
+
+      const mutationOptions = getSaveVerifiedDocumentMutationOptions(options);
 
       return useMutation(mutationOptions);
     }

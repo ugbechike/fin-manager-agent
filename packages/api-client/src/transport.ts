@@ -17,10 +17,10 @@ export async function apiFetch<T>(options: {url: string; method?: string; data?:
   const abort = () => controller.abort();
   options.signal?.addEventListener('abort', abort, {once: true});
   if (options.signal?.aborted) controller.abort();
-  const timer = setTimeout(abort, 30_000);
+  const timer = setTimeout(abort, options.url==='/documents/analyse'?120_000:30_000);
   try {
     const response = await fetch(`${config.baseUrl}${options.url}${suffix}`, {
-      method: options.method ?? 'GET', signal: controller.signal,
+      method: options.method ?? 'GET', redirect:'error', cache:'no-store', signal: controller.signal,
       headers: {Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'},
       body: options.data === undefined ? undefined : JSON.stringify(options.data),
     });

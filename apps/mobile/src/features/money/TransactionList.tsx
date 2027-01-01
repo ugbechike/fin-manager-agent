@@ -14,14 +14,14 @@ export function TransactionList(){
     getNextPageParam:last=>last.offset+last.items.length<last.total?last.offset+last.items.length:undefined});
   const results=query.data?.pages.flatMap(page=>page.items).filter(t=>
     (filter==='All'||(filter==='Debit'?t.amount<0:t.amount>0))&&
-    [names.display(t.merchant),t.date,t.kind,t.category,money(t.amount,t.currency)].join(' ').toLowerCase().includes(term.trim().toLowerCase()));
+    [t.evidence?.merchantName??names.display(t.merchant),t.date,t.kind,t.category,money(t.amount,t.currency)].join(' ').toLowerCase().includes(term.trim().toLowerCase()));
   return <Card><Title>Transactions</Title>
     <Field label="Search loaded activity" placeholder="Business, date or category" value={term} onChangeText={search}/>
     <Choices label="Direction" values={['All','Debit','Credit']} value={filter} onChange={choose}/>
     <LoadState loading={query.isPending} error={query.isError} retry={()=>query.refetch()}/>
     {!results?.length&&<Body>No matching entries loaded.</Body>}
     {results?.map(t=><React.Fragment key={t.id}>
-      <Row label={names.display(t.merchant)??t.category} value={money(t.amount,t.currency)}/>
+      <Row label={t.evidence?.merchantName??names.display(t.merchant)??t.category} value={money(t.amount,t.currency)}/>
       <Body>{t.date} · {t.kind} · {t.category}{t.reconciled?' · matched':''}</Body>
     </React.Fragment>)}
     {query.hasNextPage&&<Button secondary label="Load older entries" busy={query.isFetchingNextPage} onPress={()=>void query.fetchNextPage()}/>}

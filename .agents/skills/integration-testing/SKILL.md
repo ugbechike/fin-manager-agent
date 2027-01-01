@@ -11,4 +11,4 @@ Test real module boundaries with synthetic data. Mock only external model/auth s
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Test cancellation, parse errors, disposal errors and source preservation. Verify mismatched balances roll back the entire import and repeated submissions preserve identity. Exercise encrypted imports against isolated PostgreSQL.
+Exercise the two separate consent boundaries with synthetic pages and mocked Responses. Check retry isolation, idempotency, incomplete evidence, transfer pairs and encrypted rollback. Run e2e/ios/pdf/privacy.sh on macOS.

@@ -22,6 +22,24 @@ export type ImportTransactionsBodyStatement = {
    * @maximum 1000000000000
    */
   closingBalance?: number;
+  sourceImportId?: string;
+  /**
+   * @minimum -1000000000000
+   * @maximum 1000000000000
+   */
+  totalDebits?: number;
+  /**
+   * @minimum -1000000000000
+   * @maximum 1000000000000
+   */
+  totalCredits?: number;
+  /**
+   * @minimum -1000000000000
+   * @maximum 1000000000000
+   */
+  outstandingDebt?: number;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  paymentDue?: string;
   /**
    * @minimum 0
    * @maximum 1000000000000

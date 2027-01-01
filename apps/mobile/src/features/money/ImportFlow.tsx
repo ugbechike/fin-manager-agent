@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
-import {ActivityIndicator} from 'react-native';
+import {DocumentFlow} from '../documents/DocumentFlow';
+import {ActivityIndicator,Platform} from 'react-native';
 import {TableReview} from './TableReview';
 import {Account,AccountInput,AccountType,Currency} from '@fin/api-contracts';
 import {Body,Button,Card,Choices,Field,Heading,Notice,Page,Row,Title} from '@fin/design-system';
@@ -47,7 +48,8 @@ function ConfirmAccount({preview,accounts,next}:{preview:Preview;accounts:Accoun
     <Button label="Confirm new account" busy={action.isPending} disabled={!balance||!kind} onPress={create}/>
   </Card>;
 }
-export function ImportFlow({close,done}:{close:()=>void;done:()=>void}){
+export function ImportFlow({close,done,share}:{close:()=>void;done:()=>void;share:boolean}){
+  const [assisted,start]=useState(false);
   const query=useOverview();
   const [queue,setQueue]=useState<Selection[]>([]);
   const [failures,setFailures]=useState<Selection[]>([]);
@@ -74,6 +76,7 @@ export function ImportFlow({close,done}:{close:()=>void;done:()=>void}){
     setResults(old=>[...old,'File '+(current.index+1)+' · '+note]);
     setAccount(undefined);setQueue(old=>old.slice(1));
   }
+  if(assisted)return <DocumentFlow close={()=>start(false)} done={done} share={share}/>;
   if(summary)return <Page>
     <Heading eyebrow="Private import" title={queue.length+' of '+(queue.length+failures.length)+' ready to review'}/>
     <Body>No entries from this batch have been saved. File numbers follow the order returned by Files.</Body>
@@ -92,9 +95,10 @@ export function ImportFlow({close,done}:{close:()=>void;done:()=>void}){
       {failures.map(f=><Notice key={f.index} error>File {f.index+1} · {f.error}</Notice>)}
       {results.map((text,i)=><Notice key={i}>{text}</Notice>)}
       {!!results.length&&<Button label="Continue to manager" onPress={done}/>}
-      <Body>Choose up to ten CSV or text PDF statements. Files stay here. Only approved details are sent.</Body>
+      {!results.length&&Platform.OS==='ios'&&<Button label="Review and analyse with AI" onPress={()=>start(true)}/>}
+      <Body>Or use local import for up to ten CSV or text PDF statements without AI.</Body>
       {query.isError?<Button label="Retry loading accounts" onPress={()=>void query.refetch()}/>:
-        <Button label="Choose files" onPress={pick} disabled={!query.data}/>}
+        <Button label="Import without AI" secondary onPress={pick} disabled={!query.data}/>}
       {error&&<Notice error>{error}</Notice>}
       <Button label="Back" secondary onPress={close}/>
     </>}

@@ -1,6 +1,6 @@
 import { z } from 'zod/v3';
 import { NextCard } from './discovery';
-import { StoredStatement } from './domain';
+import { StoredStatement,VerifiedEvidence } from './domain';
 import { isSafeConversation } from './conversation';
 import { Merchant, Category, Money, Currency, Day, Id, Account, Goal, Obligation, IncomeInput, Fact, Baseline, Transaction } from './domain';
 export const Allocation = z.object({obligationId: Id, label: z.string(), dueDate: Day, amount: Money}).strict();
@@ -22,9 +22,17 @@ export const HistorySignals = z.object({
   monthly: z.array(z.object({month:z.string().regex(/^\d{4}-\d{2}$/), spending:Money}).strict()).max(6),
   spendingTrend: z.enum(['higher','lower','unchanged']).optional(),
   unclassified: z.boolean(), billsBeforePayday: z.number().int().nonnegative(),
+  detail:z.object({
+    byMerchant:z.array(z.object({business:z.number().int(),net:Money,count:z.number().int()}).strict()).max(15),
+    byCategory:z.array(z.object({category:Category,net:Money}).strict()).max(10),
+    incomeMonths:z.array(z.object({month:z.string().regex(/^\d{4}-\d{2}$/),total:Money}).strict()).max(6),
+    unpairedMovements:z.number().int().nonnegative(),unclassifiedCount:z.number().int().nonnegative(),
+    coverage:z.array(z.object({from:Day,to:Day,reconciled:z.boolean()}).strict()).max(12),
+    debt:z.array(z.object({asOf:Day,due:Day.optional(),minimum:Money.optional(),owed:Money.optional(),interest:Money.optional()}).strict()).max(6),
+  }).strict().optional(),
   latestInterest: Money.optional(), latestMinimum: Money.optional(),
 }).strict();
-export const Recurring = z.object({category: Category, merchant: Merchant.optional(),
+export const Recurring = z.object({merchantName:VerifiedEvidence.shape.merchantName,category: Category, merchant: Merchant.optional(),
   previousAmount: Money.optional(), possibleOverlap: z.boolean().optional(), amount: Money, count: z.number().int(), needsReview: z.boolean()}).strict();
 export const Overview = z.object({accounts: z.array(Account), goals: z.array(Goal), obligations: z.array(Obligation),
   income: IncomeInput.nullable(), facts: z.array(Fact), baseline: Baseline.nullable(),

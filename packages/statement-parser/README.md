@@ -1,5 +1,7 @@
 # Optional on-device statement import
 
+For AI-assisted import see [document analysis](../../docs/document-analysis.md). The instructions below describe the local-only alternative.
+
 Manual entries can supply the entire history. Choose up to ten statements from welcome, the Manager attachment button or Money. The app suggests a type from account_type and a currency from currency when available. Confirm a new account or choose an existing one. Keep original documents out of chat. There is no remote fallback.
 
 When some files fail, the batch summary lists each failure by selection number and keeps readable statements available for review. Readable PDF rows appear before account selection. For unresolved fields, enter the printed period or correct individual dates and signed amounts directly in the on-device draft. Switch between statements with Review another file. Repeated entries stay visible. Nothing in this draft goes to the server. Check the proposed dates and balances before approval. The app does not borrow dates from other files.

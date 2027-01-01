@@ -11,4 +11,4 @@ Create a domain module with controller/service/repository boundaries. Validate r
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Keep statement routes JSON-only and review-gated. Revalidate statement bounds and signed totals with the financial engine inside the transaction. Use the existing encrypted imports record kind. No document endpoints.
+Separate the guarded, no-store analysis endpoint from the atomic verified save. Keep the interpreter free of database and mutation tools. Validate source, account, periods, totals, occurrence and overlaps. Reject file bodies and unreviewed projections.

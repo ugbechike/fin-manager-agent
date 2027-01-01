@@ -24,6 +24,7 @@ No financial data or credentials are seeded. Sign in with your pre-provisioned S
 
 - Manager-led onboarding with Home, Plan, Money and Settings; managed sign-in with native SecureStore session storage.
 - Goals, accounts, income calendars, essential bills, verified reserves and an immutable baseline.
+- [AI-assisted statement review on iOS](docs/document-analysis.md) with local redaction and separate analysis and save approvals.
 - Optional local CSV extraction, reviewed merchant labels, signed balance checks, encrypted statement summaries and manual logging. iOS PDFKit handles supported text tables.
 - Semimonthly, monthly and biweekly pay calendars; business-day adjustments; due-date-aware bill reserves, shortage detection and goal allocations.
 - Private guided discovery; optional minimized OpenAI Responses workflow with strict structured output and read-only tools.

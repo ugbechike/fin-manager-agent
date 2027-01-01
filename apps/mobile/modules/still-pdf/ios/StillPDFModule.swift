@@ -3,8 +3,29 @@ import PDFKit
 import UIKit
 
 public class StillPDFModule: Module {
+  private let picker = PrivatePicker()
   public func definition() -> ModuleDefinition {
     Name("StillPDF")
+    AsyncFunction("choosePrivate") { (promise: Promise) in
+      guard let parent = self.appContext?.utilities?.currentViewController() else {
+        return promise.reject("CANCELLED", "Selection closed")
+      }
+      self.picker.choose(parent, promise)
+    }.runOnQueue(.main)
+    AsyncFunction("clearPrivate") { self.picker.clear() }.runOnQueue(.main)
+    AsyncFunction("readPrivate") { (index: Int, promise: Promise) in
+      guard let url = self.picker.source(index) else { return promise.reject("INVALID", "Select again") }
+      DispatchQueue.global(qos: .userInitiated).async {
+        do {
+          let data = try PrivatePicker.open(url)
+          if url.pathExtension.lowercased() == "pdf", let document = PDFDocument(data: data) {
+            self.read(document, promise, attempts: 0, redacting: true)
+          } else if url.pathExtension.lowercased() == "csv", let value = String(data: data, encoding: .utf8) {
+            promise.resolve([try StatementPrivacy.clean(value)])
+          } else { promise.reject("INVALID", "Unsupported document") }
+        } catch { promise.reject("INVALID", "Cannot read privately") }
+      }
+    }.runOnQueue(.main)
     AsyncFunction("extract") { (uri: String, promise: Promise) in
       guard let url = URL(string: uri), url.isFileURL else {
         return promise.reject("PDF_INVALID", "Invalid file")
@@ -20,7 +41,7 @@ public class StillPDFModule: Module {
     }
   }
 
-  private func read(_ document: PDFDocument, _ promise: Promise, attempts: Int) {
+  private func read(_ document: PDFDocument, _ promise: Promise, attempts: Int, redacting: Bool = false) {
     if document.isLocked {
       guard attempts < 3 else { return promise.reject("PDF_PASSWORD", "Password not accepted") }
       // Let the Files picker or previous alert finish dismissing.
@@ -46,7 +67,7 @@ public class StillPDFModule: Module {
           alert?.textFields?.first?.text = nil
           DispatchQueue.global(qos: .userInitiated).async {
             _ = document.unlock(withPassword: password)
-            self.read(document, promise, attempts: attempts + 1)
+            self.read(document, promise, attempts: attempts + 1, redacting: redacting)
           }
         })
         parent.present(alert, animated: true)
@@ -55,6 +76,7 @@ public class StillPDFModule: Module {
     }
     guard document.allowsCopying else { return promise.reject("PDF_RESTRICTED", "Copying disabled") }
     guard (1...40).contains(document.pageCount) else { return promise.reject("PDF_LIMIT", "Page limit") }
+    var pages: [String] = []
     var text = ""
     for index in 0..<document.pageCount {
       guard let page = document.page(at: index), let raw = page.string,
@@ -64,10 +86,15 @@ public class StillPDFModule: Module {
       guard text.utf8.count + raw.utf8.count < 1_000_000 else {
         return promise.reject("PDF_LIMIT", "Text limit")
       }
-      text += Self.lines(page, raw) + "\n"
+      if redacting {
+        guard let clean = try? autoreleasepool(invoking: { try StatementPrivacy.clean(VisiblePage.read(page)) })
+        else { return promise.reject("INVALID", "Cannot redact") }
+        pages.append(clean)
+        text += clean + "\n"
+      } else { text += Self.lines(page, raw) + "\n" }
     }
     guard text.utf8.count <= 1_000_000 else { return promise.reject("PDF_LIMIT", "Text limit") }
-    promise.resolve(text)
+    if redacting { promise.resolve(pages) } else { promise.resolve(text) }
   }
 
   // Banks often draw each column separately. Reassemble text on the same baseline.

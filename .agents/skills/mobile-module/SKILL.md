@@ -11,4 +11,4 @@ Create a feature module in apps/mobile/src/features with screens/components/hook
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Keep statement extraction local. Disable extra picker copies, release only proven temporary imports or object URLs in finally, and clear raw state on every exit. Require renewed review after edits. Never introduce file uploads or a remote parser fallback.
+Keep original documents local. For assisted review, open files in place, render only visible content and rebuild bounded text. Require per-file review and renewed approval after edits. Never submit binary input, source paths or unreviewed text. Keep the local-only alternative separate.

@@ -5,7 +5,9 @@ import { json } from 'express';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { createRepository, Repository } from '@fin/database';
-import { FinancialManager } from '@fin/agent';
+import {DocumentService,INTERPRET} from './documents/service';
+import {DocumentsController} from './documents/controller';
+import { FinancialManager,interpreter,type Interpreter } from '@fin/agent';
 import { FinanceController } from './finance/finance.controller';
 import { PlansController } from './finance/plans.controller';
 import { FinanceService, REPOSITORY } from './finance/finance.service';
@@ -13,11 +15,12 @@ import { MANAGER, PlansService } from './finance/plans.service';
 import { AuthGuard, ManagedTokenVerifier, TokenVerifier, VERIFIER } from './security/auth';
 import { SafeErrors } from './security/errors';
 import { HealthController } from './health.controller';
-export type AppOptions = {repository?: Repository; verifier?: TokenVerifier; manager?: FinancialManager};
+export type AppOptions = {repository?: Repository; verifier?: TokenVerifier; interpret?:Interpreter; manager?: FinancialManager};
 @Module({})
 class AppModule {
   static register(options: AppOptions): DynamicModule {
-    return {module: AppModule, controllers:[FinanceController, PlansController, HealthController], providers:[
+    return {module: AppModule, controllers:[DocumentsController,FinanceController, PlansController, HealthController], providers:[
+      DocumentService,{provide:INTERPRET,useFactory:()=>options.interpret??interpreter()},
       FinanceService, PlansService, AuthGuard,
       {provide:REPOSITORY,useFactory:() => options.repository ?? createRepository()},
       {provide:VERIFIER,useFactory:() => options.verifier ?? new ManagedTokenVerifier()},

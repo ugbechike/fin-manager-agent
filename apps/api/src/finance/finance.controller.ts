@@ -37,6 +37,8 @@ export class FinanceController {
   obligation(@Body(new Validate(C.ObligationInput)) input: z.infer<typeof C.ObligationInput>) { return this.service.obligation(input); }
   @Put('obligations/:id') @ApiOperation({operationId:'updateObligation'}) @Contract(C.Obligation,C.ObligationInput)
   updateObligation(@Param('id',new Validate(C.Id)) id: string, @Body(new Validate(C.ObligationInput)) input: z.infer<typeof C.ObligationInput>) { return this.service.obligation(input,id); }
+  @Post('imports/verified') @ApiOperation({operationId:'saveVerifiedDocument'}) @Contract(C.ImportResult,C.ReviewedDocument)
+  verified(@Body(new Validate(C.ReviewedDocument)) input:C.Reviewed){return this.service.verified(input);}
   @Post('imports') @ApiOperation({operationId:'importTransactions'}) @Contract(C.ImportResult,C.ImportInput)
   import(@Body(new Validate(C.ImportInput)) input: z.infer<typeof C.ImportInput>) { return this.service.import(input); }
   @Post('transactions') @ApiOperation({operationId:'logTransaction'}) @Contract(C.ImportResult,C.TransactionInput)

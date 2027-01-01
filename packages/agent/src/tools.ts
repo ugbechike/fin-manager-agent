@@ -7,14 +7,15 @@ const Scenario = z.object({remaining: Money, months: z.number().int().nonnegativ
   requiredMonthly: z.number().int().safe().nonnegative(), feasible: z.boolean(), sooner: z.boolean(), assumptions: z.array(z.string())}).strict();
 const Assessment = z.object({goalId: Id, verifiedMonthlySurplus: Money.nullable(), allocatedMonthlyContribution: Money.nullable(),
   current: Scenario.nullable(), alternative: Scenario.nullable(), assumptions: z.array(z.string())}).strict();
-export const readTools = ['get_financial_context', 'review_recurring', 'calculate_payday_allocation', 'assess_goals'] as const;
+export const readTools = ['review_history','get_financial_context', 'review_recurring', 'calculate_payday_allocation', 'assess_goals'] as const;
 export const toolDefinitions = readTools.map(name => ({type: 'function' as const, name, strict: true,
-  description: name === 'assess_goals' ? 'Assess desired goal timelines against verified sustainable monthly surplus. Alternatives are mutually exclusive, not simultaneous promises.' : name === 'calculate_payday_allocation' ? 'Calculate a read-only allocation from verified cash and dates. Does not create or approve a plan.' :
+  description: name==='review_history'?'Observed net spending by indexed business and category, income by month, historical debt statements, unclassified activity, unmatched movements and statement coverage. Partial history only. Never combine historical balances.': name === 'assess_goals' ? 'Assess desired goal timelines against verified sustainable monthly surplus. Alternatives are mutually exclusive, not simultaneous promises.' : name === 'calculate_payday_allocation' ? 'Calculate a read-only allocation from verified cash and dates. Does not create or approve a plan.' :
     name === 'review_recurring' ? 'Review merchant-grouped recurring candidates, separately confirmed decisions and up to six observed months. Coverage can be partial. Only compare periods when spendingTrend is present. Latest interest and minimum refer to one statement only. Bills count includes unfunded bills due by next payday when known.' : 'Retrieve minimized confirmed financial context.',
   parameters: {type: 'object', properties: {}, required: [], additionalProperties: false}}));
 export function executeReadTool(name: string, argumentsJson: string, input: OverviewType): unknown {
   Empty.parse(JSON.parse(argumentsJson));
   const overview = Overview.parse(input);
+  if(name==='review_history')return overview.history??{coverage:'unknown'};
   if (name === 'assess_goals') {
     const assessments = z.array(Assessment).parse(assessGoals(overview));
     return assessments.map(({goalId, ...assessment}, goalIndex) => ({goalIndex,

@@ -8,6 +8,7 @@ import type { GetOverview200RecentTransactionsItemCurrency } from './getOverview
 import type { GetOverview200RecentTransactionsItemCategory } from './getOverview200RecentTransactionsItemCategory';
 import type { GetOverview200RecentTransactionsItemMerchant } from './getOverview200RecentTransactionsItemMerchant';
 import type { GetOverview200RecentTransactionsItemKind } from './getOverview200RecentTransactionsItemKind';
+import type { GetOverview200RecentTransactionsItemEvidence } from './getOverview200RecentTransactionsItemEvidence';
 import type { GetOverview200RecentTransactionsItemSource } from './getOverview200RecentTransactionsItemSource';
 
 export type GetOverview200RecentTransactionsItem = {
@@ -28,6 +29,7 @@ export type GetOverview200RecentTransactionsItem = {
    * @maximum 1000
    */
   occurrence?: number;
+  evidence?: GetOverview200RecentTransactionsItemEvidence;
   id: string;
   source: GetOverview200RecentTransactionsItemSource;
   reconciled: boolean;

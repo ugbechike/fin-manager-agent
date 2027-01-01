@@ -1,6 +1,324 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/documents/analyse": {
+      "post": {
+        "operationId": "analyseDocument",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "approved": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "alias": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 15
+                  },
+                  "pages": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "minItems": 1,
+                      "maxItems": 400
+                    },
+                    "minItems": 1,
+                    "maxItems": 40
+                  }
+                },
+                "required": [
+                  "approved",
+                  "id",
+                  "alias",
+                  "pages"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "alias": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 15
+                    },
+                    "extraction": {
+                      "type": "object",
+                      "properties": {
+                        "accountType": {
+                          "type": "string",
+                          "enum": [
+                            "Chequing",
+                            "Savings",
+                            "Credit card",
+                            "Line of credit"
+                          ],
+                          "nullable": true
+                        },
+                        "currency": {
+                          "type": "string",
+                          "enum": [
+                            "CAD",
+                            "USD"
+                          ],
+                          "nullable": true
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                          "nullable": true
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                          "nullable": true
+                        },
+                        "openingBalance": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000,
+                          "nullable": true
+                        },
+                        "closingBalance": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000,
+                          "nullable": true
+                        },
+                        "totalDebits": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000,
+                          "nullable": true
+                        },
+                        "totalCredits": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000,
+                          "nullable": true
+                        },
+                        "outstandingDebt": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000,
+                          "nullable": true
+                        },
+                        "interestCharges": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000,
+                          "nullable": true
+                        },
+                        "minimumPayment": {
+                          "type": "integer",
+                          "minimum": -1000000000000,
+                          "maximum": 1000000000000,
+                          "nullable": true
+                        },
+                        "paymentDue": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                          "nullable": true
+                        },
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "page": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 40
+                              },
+                              "line": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 400
+                              },
+                              "date": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                "nullable": true
+                              },
+                              "amount": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000,
+                                "nullable": true
+                              },
+                              "merchant": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 96,
+                                "nullable": true
+                              },
+                              "description": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 240,
+                                "nullable": true
+                              },
+                              "category": {
+                                "type": "string",
+                                "enum": [
+                                  "housing",
+                                  "groceries",
+                                  "transport",
+                                  "utilities",
+                                  "subscription",
+                                  "family",
+                                  "work",
+                                  "health",
+                                  "other"
+                                ],
+                                "nullable": true
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "income",
+                                  "expense",
+                                  "refund",
+                                  "transfer",
+                                  "repayment",
+                                  "borrowing",
+                                  "interest",
+                                  "saving",
+                                  "investment",
+                                  "debt-principal"
+                                ],
+                                "nullable": true
+                              },
+                              "reason": {
+                                "type": "string",
+                                "enum": [
+                                  "date",
+                                  "amount",
+                                  "merchant",
+                                  "purpose",
+                                  "duplicate",
+                                  "transfer",
+                                  "repayment",
+                                  "refund",
+                                  "missing",
+                                  "conflict"
+                                ],
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "page",
+                              "line",
+                              "date",
+                              "amount",
+                              "merchant",
+                              "description",
+                              "category",
+                              "kind",
+                              "reason"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 1,
+                          "maxItems": 200
+                        },
+                        "observations": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "recurring",
+                              "possible duplicate",
+                              "check transfers",
+                              "check repayment",
+                              "missing activity",
+                              "ambiguous",
+                              "fees"
+                            ]
+                          },
+                          "maxItems": 10
+                        }
+                      },
+                      "required": [
+                        "accountType",
+                        "currency",
+                        "from",
+                        "to",
+                        "openingBalance",
+                        "closingBalance",
+                        "totalDebits",
+                        "totalCredits",
+                        "outstandingDebt",
+                        "interestCharges",
+                        "minimumPayment",
+                        "paymentDue",
+                        "rows",
+                        "observations"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "inputTokens": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "outputTokens": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "alias",
+                    "extraction",
+                    "inputTokens",
+                    "outputTokens"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
     "/overview": {
       "get": {
         "operationId": "getOverview",
@@ -423,6 +741,173 @@
                           "type": "integer",
                           "minimum": 0
                         },
+                        "detail": {
+                          "type": "object",
+                          "properties": {
+                            "byMerchant": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "business": {
+                                    "type": "integer"
+                                  },
+                                  "net": {
+                                    "type": "integer",
+                                    "minimum": -1000000000000,
+                                    "maximum": 1000000000000
+                                  },
+                                  "count": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "business",
+                                  "net",
+                                  "count"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "maxItems": 15
+                            },
+                            "byCategory": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "category": {
+                                    "type": "string",
+                                    "enum": [
+                                      "housing",
+                                      "groceries",
+                                      "transport",
+                                      "utilities",
+                                      "subscription",
+                                      "family",
+                                      "work",
+                                      "health",
+                                      "other"
+                                    ]
+                                  },
+                                  "net": {
+                                    "type": "integer",
+                                    "minimum": -1000000000000,
+                                    "maximum": 1000000000000
+                                  }
+                                },
+                                "required": [
+                                  "category",
+                                  "net"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "maxItems": 10
+                            },
+                            "incomeMonths": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "month": {
+                                    "type": "string",
+                                    "pattern": "^\\d{4}-\\d{2}$"
+                                  },
+                                  "total": {
+                                    "type": "integer",
+                                    "minimum": -1000000000000,
+                                    "maximum": 1000000000000
+                                  }
+                                },
+                                "required": [
+                                  "month",
+                                  "total"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "maxItems": 6
+                            },
+                            "unpairedMovements": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unclassifiedCount": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "coverage": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "from": {
+                                    "type": "string",
+                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                  },
+                                  "to": {
+                                    "type": "string",
+                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                  },
+                                  "reconciled": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "from",
+                                  "to",
+                                  "reconciled"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "maxItems": 12
+                            },
+                            "debt": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "asOf": {
+                                    "type": "string",
+                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                  },
+                                  "due": {
+                                    "type": "string",
+                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                  },
+                                  "minimum": {
+                                    "type": "integer",
+                                    "minimum": -1000000000000,
+                                    "maximum": 1000000000000
+                                  },
+                                  "owed": {
+                                    "type": "integer",
+                                    "minimum": -1000000000000,
+                                    "maximum": 1000000000000
+                                  },
+                                  "interest": {
+                                    "type": "integer",
+                                    "minimum": -1000000000000,
+                                    "maximum": 1000000000000
+                                  }
+                                },
+                                "required": [
+                                  "asOf"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "maxItems": 6
+                            }
+                          },
+                          "required": [
+                            "byMerchant",
+                            "byCategory",
+                            "incomeMonths",
+                            "unpairedMovements",
+                            "unclassifiedCount",
+                            "coverage",
+                            "debt"
+                          ],
+                          "additionalProperties": false
+                        },
                         "latestInterest": {
                           "type": "integer",
                           "minimum": -1000000000000,
@@ -689,6 +1174,57 @@
                             "maximum": 1000,
                             "default": 1
                           },
+                          "evidence": {
+                            "type": "object",
+                            "properties": {
+                              "sourceImportId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "page": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 40
+                              },
+                              "verified": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              },
+                              "merchantName": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 120
+                              },
+                              "description": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 120
+                              },
+                              "resolved": {
+                                "type": "string",
+                                "enum": [
+                                  "date",
+                                  "amount",
+                                  "merchant",
+                                  "purpose",
+                                  "duplicate",
+                                  "transfer",
+                                  "repayment",
+                                  "refund",
+                                  "missing",
+                                  "conflict"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "sourceImportId",
+                              "page",
+                              "verified"
+                            ],
+                            "additionalProperties": false
+                          },
                           "id": {
                             "type": "string",
                             "format": "uuid"
@@ -723,6 +1259,11 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "merchantName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
                           "category": {
                             "type": "string",
                             "enum": [
@@ -882,6 +1423,29 @@
                                 "type": "integer",
                                 "minimum": -1000000000000,
                                 "maximum": 1000000000000
+                              },
+                              "sourceImportId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "totalDebits": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              },
+                              "totalCredits": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              },
+                              "outstandingDebt": {
+                                "type": "integer",
+                                "minimum": -1000000000000,
+                                "maximum": 1000000000000
+                              },
+                              "paymentDue": {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                               },
                               "interestCharges": {
                                 "type": "integer",
@@ -1078,6 +1642,57 @@
                             "minimum": 1,
                             "maximum": 1000,
                             "default": 1
+                          },
+                          "evidence": {
+                            "type": "object",
+                            "properties": {
+                              "sourceImportId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "page": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 40
+                              },
+                              "verified": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              },
+                              "merchantName": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 120
+                              },
+                              "description": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 120
+                              },
+                              "resolved": {
+                                "type": "string",
+                                "enum": [
+                                  "date",
+                                  "amount",
+                                  "merchant",
+                                  "purpose",
+                                  "duplicate",
+                                  "transfer",
+                                  "repayment",
+                                  "refund",
+                                  "missing",
+                                  "conflict"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "sourceImportId",
+                              "page",
+                              "verified"
+                            ],
+                            "additionalProperties": false
                           },
                           "id": {
                             "type": "string",
@@ -2390,6 +3005,282 @@
         ]
       }
     },
+    "/imports/verified": {
+      "post": {
+        "operationId": "saveVerifiedDocument",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "reviewed": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "facts": {
+                    "type": "object",
+                    "properties": {
+                      "accountType": {
+                        "type": "string",
+                        "enum": [
+                          "Chequing",
+                          "Savings",
+                          "Credit card",
+                          "Line of credit"
+                        ],
+                        "nullable": true
+                      },
+                      "currency": {
+                        "type": "string",
+                        "enum": [
+                          "CAD",
+                          "USD"
+                        ],
+                        "nullable": true
+                      },
+                      "from": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "nullable": true
+                      },
+                      "to": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "nullable": true
+                      },
+                      "openingBalance": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000,
+                        "nullable": true
+                      },
+                      "closingBalance": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000,
+                        "nullable": true
+                      },
+                      "totalDebits": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000,
+                        "nullable": true
+                      },
+                      "totalCredits": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000,
+                        "nullable": true
+                      },
+                      "outstandingDebt": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000,
+                        "nullable": true
+                      },
+                      "interestCharges": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000,
+                        "nullable": true
+                      },
+                      "minimumPayment": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000,
+                        "nullable": true
+                      },
+                      "paymentDue": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "nullable": true
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "page": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 40
+                            },
+                            "line": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 400
+                            },
+                            "date": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                              "nullable": true
+                            },
+                            "amount": {
+                              "type": "integer",
+                              "minimum": -1000000000000,
+                              "maximum": 1000000000000,
+                              "nullable": true
+                            },
+                            "merchant": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 96,
+                              "nullable": true
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240,
+                              "nullable": true
+                            },
+                            "category": {
+                              "type": "string",
+                              "enum": [
+                                "housing",
+                                "groceries",
+                                "transport",
+                                "utilities",
+                                "subscription",
+                                "family",
+                                "work",
+                                "health",
+                                "other"
+                              ],
+                              "nullable": true
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "income",
+                                "expense",
+                                "refund",
+                                "transfer",
+                                "repayment",
+                                "borrowing",
+                                "interest",
+                                "saving",
+                                "investment",
+                                "debt-principal"
+                              ],
+                              "nullable": true
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "date",
+                                "amount",
+                                "merchant",
+                                "purpose",
+                                "duplicate",
+                                "transfer",
+                                "repayment",
+                                "refund",
+                                "missing",
+                                "conflict"
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "page",
+                            "line",
+                            "date",
+                            "amount",
+                            "merchant",
+                            "description",
+                            "category",
+                            "kind",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 1,
+                        "maxItems": 200
+                      }
+                    },
+                    "required": [
+                      "accountType",
+                      "currency",
+                      "from",
+                      "to",
+                      "openingBalance",
+                      "closingBalance",
+                      "totalDebits",
+                      "totalCredits",
+                      "outstandingDebt",
+                      "interestCharges",
+                      "minimumPayment",
+                      "paymentDue",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "accountId",
+                  "reviewed",
+                  "facts"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "added": {
+                      "type": "integer"
+                    },
+                    "duplicates": {
+                      "type": "integer"
+                    },
+                    "reconciled": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "added",
+                    "duplicates",
+                    "reconciled"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/imports": {
       "post": {
         "operationId": "importTransactions",
@@ -2434,6 +3325,29 @@
                         "type": "integer",
                         "minimum": -1000000000000,
                         "maximum": 1000000000000
+                      },
+                      "sourceImportId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "totalDebits": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000
+                      },
+                      "totalCredits": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000
+                      },
+                      "outstandingDebt": {
+                        "type": "integer",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000
+                      },
+                      "paymentDue": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                       },
                       "interestCharges": {
                         "type": "integer",

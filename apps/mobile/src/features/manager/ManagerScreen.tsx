@@ -26,7 +26,7 @@ export default function ManagerScreen(){
   const last=history.at(-1);
   const disabled=manager.busy||!!manager.draft||!data;
   const send=()=>{Keyboard.dismiss();feedback();void manager.send();};
-  if(importing)return <ImportFlow close={()=>setImporting(false)} done={()=>setImporting(false)}/>;
+  if(importing)return <ImportFlow share={manager.share} close={()=>setImporting(false)} done={()=>setImporting(false)}/>;
   return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={0}
     style={{flex:1,width:'100%',maxWidth:680,alignSelf:'center'}}>
     <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:20,paddingVertical:12,gap:12,borderBottomWidth:1,borderColor:colors.line}}>

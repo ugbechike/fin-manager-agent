@@ -20,6 +20,11 @@ export function validateStatement(rows: Row[], statement?: StatementType) {
   }
   if (!statement) return;
   const {from,to,openingBalance,closingBalance,periodSource} = statement;
+  const {totalDebits,totalCredits,outstandingDebt,sourceImportId}=statement;
+  if(sourceImportId && rows.some(row=>row.evidence?.sourceImportId!==sourceImportId))throw Error('Source mismatch');
+  if(totalDebits!==undefined&&totalDebits!==-sum(rows.filter(r=>r.amount<0).map(r=>r.amount)))throw Error('Debit total differs');
+  if(totalCredits!==undefined&&totalCredits!==sum(rows.filter(r=>r.amount>0).map(r=>r.amount)))throw Error('Credit total differs');
+  if(outstandingDebt!==undefined&&closingBalance!==undefined&&outstandingDebt!==Math.max(0,-closingBalance))throw Error('Debt differs');
   const dates = rows.map(r => r.date).sort();
   const first = dates[0], last = dates[dates.length-1];
   if (first < from || last > to || (periodSource === 'transactions' && (from !== first || to !== last))) {

@@ -13,7 +13,7 @@ export function Privacy({enabled,change}:{enabled:boolean;change:(v:boolean)=>vo
     </View>
     <Body>With permission, Still sends OpenAI selected financial details and conversation summaries. Original files stay on this device.</Body>
     <Pill icon={open?ChevronDown:LockKeyhole} label={open?'Less detail':'Privacy & guidance'} onPress={()=>setOpen(!open)}/>
-    {open && <><Body>Approved records and chat messages are encrypted on the server. AI receives selected balances, dates, goals, bill amounts, spending patterns and structured details from recent AI conversations. It receives no raw chat, merchant names or account IDs.</Body>
+    {open && <><Body>Approved records and chat messages are encrypted on the server. AI receives selected balances, dates, goals, bill amounts, spending patterns and structured details from recent AI conversations. Manager chat excludes raw messages, business names and account IDs. Separately approving statement analysis sends the redacted text you review, including business names, to OpenAI.</Body>
     <Body>Provider retention rules may apply. Turn this off in Settings to stop future requests on this device. Guided mode still works. Never paste statements or identifiers in chat.</Body>
     <Body>Still suggests changes. You decide what to save or approve. It cannot move money or cancel services.</Body></>}
   </View>;

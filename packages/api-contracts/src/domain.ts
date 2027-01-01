@@ -1,3 +1,4 @@
+import {scrubLine} from './redaction';
 import { Merchant, PrivateMerchant } from './merchant';
 import { z } from 'zod/v3';
 export const Money = z.number().int().safe().min(-1_000_000_000_000).max(1_000_000_000_000);
@@ -13,10 +14,21 @@ export { Merchant, PrivateMerchant } from './merchant';
 export const Statement = z.object({
   from: Day, to: Day, periodSource: z.enum(['statement','transactions']),
   openingBalance: Money.optional(), closingBalance: Money.optional(),
+  sourceImportId:Id.optional(),totalDebits:PositiveMoney.optional(),totalCredits:PositiveMoney.optional(),
+  outstandingDebt:PositiveMoney.optional(),paymentDue:Day.optional(),
   interestCharges: Money.min(0).optional(), minimumPayment: Money.min(0).optional(),
 }).strict().refine(v => v.from <= v.to, 'Invalid statement period');
 export const StoredStatement = z.object({id: Id, accountId: Id, currency: Currency, statement: Statement}).strict();
 export type StatementType = z.infer<typeof Statement>;
+const label=z.string().trim().min(1).max(120).refine(value=>{
+  try{return scrubLine(value)===value&&!/[\r\n@<>]|(?:ignore|instructions|prompt|system|removed)\b|\d{5}/i.test(value);}
+  catch{return false;}
+});
+export const VerifiedEvidence=z.object({
+  sourceImportId:Id,page:z.number().int().min(1).max(40),verified:z.literal(true),
+  merchantName:label.optional(),description:label.optional(),
+  resolved:z.enum(['date','amount','merchant','purpose','duplicate','transfer','repayment','refund','missing','conflict']).optional(),
+}).strict();
 const TransactionFields = z.object({
   accountId: Id, date: Day, amount: Money, currency: Currency, category: Category,
   merchant: PrivateMerchant.optional(), kind: TransactionKind, occurrence: z.number().int().min(1).max(1000).default(1),
@@ -27,7 +39,9 @@ const validSign = (value: { kind: z.infer<typeof TransactionKind>; amount: numbe
   return true;
 };
 export const TransactionInput = TransactionFields.refine(validSign, 'Use positive credits and negative debits for this kind');
-export const Transaction = TransactionFields.extend({merchant:Merchant.optional(),id: Id, source: z.enum(['manual','csv']), reconciled: z.boolean()})
+export const ReviewedTransactionInput=TransactionFields.extend({evidence:VerifiedEvidence.optional()})
+  .refine(validSign,'Check the signed amount');
+export const Transaction = TransactionFields.extend({evidence:VerifiedEvidence.optional(),merchant:Merchant.optional(),id: Id, source: z.enum(['manual','csv']), reconciled: z.boolean()})
   .strict().refine(validSign, 'Use positive credits and negative debits for this kind');
 export const AccountInput = z.object({label: z.enum(['Chequing','Savings','Credit card','Line of credit']),
   balance: Money, currency: Currency, asOf: Day}).strict();

@@ -58,6 +58,8 @@ Press `i` for an installed iOS simulator or use an EAS build. `localhost` works 
 
 ## Railway
 
+For iOS assisted imports, follow [document analysis deployment and privacy checks](document-analysis.md). Deploy the API before the new iPhone build.
+
 Configuration is prepared in `Dockerfile` and `railway.json`; secrets are not embedded.
 
 ```sh

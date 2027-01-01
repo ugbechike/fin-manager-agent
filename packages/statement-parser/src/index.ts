@@ -129,3 +129,5 @@ export function confirmTable(table:LocalTable):ReturnType<typeof previewStatemen
   validateStatement(transactions,statement);
   return {[localWords]:rows.map(r=>r[localWords]??[]),draft:{transactions,statement},currency,label:table.label,explicitCurrency:table.explicitCurrency};
 }
+export {redact} from './redact';
+export {normalizeReviewed,reviewReasons,uncitedRows,overlapsPeriod} from '@fin/financial-engine';

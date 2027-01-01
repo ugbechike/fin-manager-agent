@@ -78,7 +78,7 @@ export function NextStep({data,card,messages,attach}:{data:OverviewType;card?:Ke
         <Button label="No more bills to add" secondary onPress={()=>{skip(true);close();}}/></>}
       {next==='review'&&<Card><Title>What should we protect?</Title>
         {data.recurring.slice(0,4).map((r,i)=><Button secondary key={i}
-          label={`${names.display(r.merchant)??r.category} · ${money(r.amount,currency)} × ${r.count}`}
+          label={`${r.merchantName??names.display(r.merchant)??r.category} · ${money(r.amount,currency)} × ${r.count}`}
           onPress={()=>open(fill(review,{category:r.category},'Confirm category preference'))}/>)}
         <Button label="Review a category" onPress={()=>open(review)}/>
         <Button secondary label="Continue discovery" onPress={()=>{finishReview(true);close();}}/></Card>}

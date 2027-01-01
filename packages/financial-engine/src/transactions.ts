@@ -1,9 +1,9 @@
 import { z } from 'zod/v3';
-import { Transaction, TransactionInput, type TransactionType } from '@fin/api-contracts';
+import { Transaction, ReviewedTransactionInput, type TransactionType } from '@fin/api-contracts';
 import { dateOf } from './dates';
 import { oneCurrency, sum } from './money';
-type Input = z.input<typeof TransactionInput>;
-const key = (t: z.infer<typeof TransactionInput>) => [t.accountId, t.date, t.currency, t.amount, t.kind, t.occurrence].join('|');
+type Input = z.input<typeof ReviewedTransactionInput>;
+const key = (t: z.infer<typeof ReviewedTransactionInput>) => [t.accountId, t.date, t.currency, t.amount, t.kind, t.occurrence].join('|');
 export function reconcile(existing: TransactionType[], incoming: Input[], source: 'csv' | 'manual', createId: () => string = () => globalThis.crypto.randomUUID()) {
   const transactions = existing.map(t => Transaction.parse(t));
   let added = 0, duplicates = 0, reconciled = 0;
@@ -13,7 +13,7 @@ export function reconcile(existing: TransactionType[], incoming: Input[], source
     index.get(key(row))!.push(row);
   }
   // Reserve exact matches first. A named row must not consume a later unnamed row's match.
-  const parsed = incoming.map(value => TransactionInput.parse(value));
+  const parsed = incoming.map(value => ReviewedTransactionInput.parse(value));
   const unnamed = new Set(parsed.filter(row => !row.merchant).map(key));
   for (const item of parsed) {
     const matches = index.get(key(item)) ?? [];
@@ -26,6 +26,7 @@ export function reconcile(existing: TransactionType[], incoming: Input[], source
         found.source = 'csv'; found.reconciled = true; reconciled++;
       } else {
         if (item.merchant && !found.merchant && source === 'csv') found.merchant = item.merchant;
+        if(item.evidence&&!found.evidence&&source==='csv')found.evidence=item.evidence;
         duplicates++;
       }
     } else {
@@ -66,7 +67,7 @@ export function detectRecurring(input: TransactionType[]) {
     }
     if (count < 2) return [];
     return [{category: latest.category, amount: Math.abs(latest.amount), count, needsReview:true,
-      ...(latest.merchant && {merchant:latest.merchant,previousAmount:Math.abs(prior.amount)}),
+      ...(latest.merchant && {merchant:latest.merchant,merchantName:latest.evidence?.merchantName,previousAmount:Math.abs(prior.amount)}),
       latest:latest.date, start:group[count-1].date}];
   }).sort((a,b) => b.latest.localeCompare(a.latest)).slice(0,24);
   return candidates.map(({start,latest,...candidate},index) => {
