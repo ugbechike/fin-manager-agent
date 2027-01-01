@@ -42,7 +42,7 @@ function edit(items:Item[],i:number,command:string){
   return RecordItem.parse({...next,approved:false});
 }
 
-export function review(items:Item[],checkpoint:()=>void){
+export function review(items:Item[],checkpoint:()=>void,temporary=false){
   return privateScreen(()=>{
     for(let i=0;i<items.length;i++){
       let message='',first=0;
@@ -61,11 +61,11 @@ export function review(items:Item[],checkpoint:()=>void){
         write('Extraction warnings: '+(item.flags.join(', ')||'none')+' · '+(ready?'reconciled':'needs correction on Mac or iPhone')+'\n');
         write('Remove names, addresses and identifiers. Check missed rows, signs, totals and transfers. Amounts in dollars.\n');
         write('Edit: 1.merchant NAME | 1.amount -12.34 | 1.kind transfer | 1.description - | add PAGE | remove 2 | openingBalance 20.00\n');
-        write('account new | account @1 (reuse earlier account) | DROP | PAUSE\n'+message+'\n');
+        write('account new | account @1 (reuse earlier account) | DROP | '+(temporary?'CANCEL':'PAUSE')+'\n'+message+'\n');
         const value=ask(last?'CHECKED after removing personal details | PREV | edit:':'NEXT | PREV | edit:');
         if(value==='NEXT'&&!last){first+=4;continue;}
         if(value==='PREV'){first=Math.max(0,first-4);continue;}
-        if(value==='PAUSE')return;
+        if(value===(temporary?'CANCEL':'PAUSE'))return;
         if(value==='DROP'&&ask('Confirm DROP')==='DROP'){
           for(const later of items)if(later.accountId===item.id){later.accountId=null;later.approved=false;}
           items.splice(i,1);i--;checkpoint();break;

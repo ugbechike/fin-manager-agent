@@ -1,5 +1,15 @@
 # Still on an offline Mac
 
+## Choose a folder
+
+1. Double-click `Still.command` in the project folder. Select a local folder containing 1–15 statement PDFs. If Documents syncs with iCloud, choose an unsynced folder to keep the originals on your Mac.
+2. Choose and confirm one password of 16–256 characters. After processing, check the statement count and the list of business names and descriptions. Type SAVE to export, EDIT for detailed corrections or CANCEL to discard. This shortcut keeps drafts in memory only.
+3. Find `Still-0001.json` beside the PDFs. Subsequent exports use the next available number after the highest existing one. Existing files stay untouched. AirDrop the encrypted JSON to your iPhone for financial review and approval. Match repeated statements to the same Still account.
+
+From the project root, `pnpm ingest` uses `~/Documents/StillDocs`. Use `pnpm ingest "/path/to/any folder"` to choose another folder. Only PDFs directly in that folder are processed.
+
+## Optional workflow for pausing and resuming
+
 Run from the repository root in a private terminal. The installed Mac already has the runtime and dependencies. Keep source files in a local, unsynced folder outside the repository. Avoid shell recording and use a folder name without personal details.
 
 ```sh

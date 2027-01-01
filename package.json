@@ -3,6 +3,7 @@
   "private": true,
   "packageManager": "pnpm@10.33.0",
   "scripts": {
+    "ingest": "node apps/local-ingestion/launch.cjs folder",
     "ingest:doctor": "node apps/local-ingestion/launch.cjs doctor",
     "ingest:local": "node apps/local-ingestion/launch.cjs local",
     "ingest:review": "node apps/local-ingestion/launch.cjs review",

@@ -92,3 +92,27 @@ it('writes randomized encrypted files only, preserving the source and leaving no
     expect(readdirSync(dir).sort()).toEqual([expect.stringMatching(/json$/),expect.stringMatching(/json$/),'source.pdf']);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+it('numbers encrypted exports in the chosen folder, ignores JSON on reruns and preserves originals',()=>{
+  const {publish}=require('../publish.cjs');
+  const dir=mkdtempSync(join(tmpdir(),'Still docs '));
+  const stage=mkdtempSync(join(tmpdir(),'Still stage '));
+  try{
+    const source=join(dir,'Example.PDF'),existing=join(dir,'Still-0010.json');
+    writeFileSync(source,'source');
+    const save=()=>publish(writeExport([make()],crypto.randomUUID(),stage),dir);
+    const first=save();
+    expect(first).toBe(join(dir,'Still-0001.json'));
+    writeFileSync(existing,'previous');
+    const next=save();
+    expect(next).toBe(join(dir,'Still-0011.json'));
+    expect(readFileSync(next,'utf8')).not.toContain('FABLE');
+    expect(readFileSync(existing,'utf8')).toBe('previous');
+    expect(readFileSync(source,'utf8')).toBe('source');
+    expect(files(['--dir',dir])).toHaveLength(1);
+    expect(readdirSync(stage)).toEqual([]);
+  }finally{
+    rmSync(dir,{recursive:true,force:true});
+    rmSync(stage,{recursive:true,force:true});
+  }
+});

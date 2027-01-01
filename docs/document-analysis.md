@@ -8,6 +8,8 @@ The launcher strips inherited credentials and applies macOS sandbox-exec network
 
 Only unlocked, copy-permitted PDFs with a text layer are supported. Limits are 15 files, 12 MB and 40 pages per file, and 200 rows per statement. PDFKit renders one page at a time. The text layer is used locally to check evidence. This checks page membership and printed magnitudes. It cannot establish row association, signs or completeness. The model can miss rows or misclassify refunds and card payments. A balanced statement can still have offsetting mistakes. Printed debit and credit totals require manual entry.
 
+The Still.command folder shortcut collects a single privacy confirmation for distinct sanitized labels. It keeps the draft in memory. After the sandboxed worker exits, the launcher copies only its encrypted output beside the PDFs using exclusive creation, then deletes the staging file. Failed publication retains the encrypted file for recovery. The optional multi-command workflow supports pausing and resuming.
+
 Only strict normalized drafts survive extraction. Native name, address and phone detection plus identifier rules can miss private text or suppress legitimate business names. Inspect every label before marking a statement checked. The encrypted review checkpoint uses scrypt and AES-GCM. Plaintext documents, source text, paths, model responses and page images are excluded from the checkpoint and export. The program removes temporary entries on ordinary exits. A crash may leave an encrypted checkpoint or partial export. OS caches, swap, terminal recording and guaranteed memory erasure remain outside this boundary.
 
 ## File contract

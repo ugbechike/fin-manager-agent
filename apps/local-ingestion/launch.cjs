@@ -1,16 +1,28 @@
+const {publish}=require('./publish.cjs');
+const {randomUUID}=require('node:crypto');
+const {existsSync,unlinkSync}=require('node:fs');
 const {spawnSync}=require('node:child_process');
 const {homedir}=require('node:os');
 const {join,resolve}=require('node:path');
 const {mkdirSync,lstatSync,realpathSync}=require('node:fs');
 const [mode,...args]=process.argv.slice(2);
-if(process.platform!=='darwin'||process.arch!=='arm64'||!['doctor','local','review','export','cancel'].includes(mode))process.exit(1);
+if(process.platform!=='darwin'||process.arch!=='arm64'||!['folder','doctor','local','review','export','cancel'].includes(mode))process.exit(1);
 const home=homedir(), state=join(home,'Library/Application Support/StillReview');
 mkdirSync(state,{mode:0o700,recursive:true});
 if(lstatSync(state).isSymbolicLink()||(lstatSync(state).mode&0o077))throw Error('Unsafe review directory permissions');
 const repo=resolve(__dirname,'../..');
+const folder=mode==='folder';
+if(folder){
+  if(args.length>1){process.stderr.write('Choose one folder. Quote paths containing spaces.\n');process.exit(1);}
+  const directory=args[0]??join(home,'Documents/StillDocs');
+  args.splice(0,args.length,'--dir',directory);
+}
 let input;
-try{input=mode==='local'&&args.length===2?realpathSync(resolve(args[1])):state;}catch{process.stderr.write('Source unavailable.\\n');process.exit(1);}
+try{input=(folder||mode==='local')&&args.length===2?realpathSync(resolve(args[1])):state;}catch{process.stderr.write('Folder unavailable. Choose a local folder or put PDFs in ~/Documents/StillDocs.\n');process.exit(1);}
 const env={HOME:home,PATH:'/usr/bin:/bin',TSX_DISABLE_CACHE:'1',LANG:'en_US.UTF-8'};
+const stageName='Still-'+randomUUID()+'.json';
+const stage=join(state,stageName);
+if(folder)env.STILL_STAGE=stageName;
 const profile=`(version 1)(allow default)
 (deny network*)
 (deny file-write* (require-not (require-any (subpath (param "STATE")) (subpath "/dev"))))
@@ -27,3 +39,13 @@ const result=spawnSync('/usr/bin/sandbox-exec',[
 ],{env,stdio:'inherit',cwd:repo});
 if(process.stdin.isTTY)spawnSync('/bin/stty',['echo'],{stdio:'inherit'});
 process.exitCode=result.status??1;
+if(folder&&existsSync(stage)){
+  if(process.exitCode!==0)unlinkSync(stage);
+  else try{
+    const file=publish(stage,input);
+    process.stdout.write('Encrypted export saved beside your PDFs.\n'+file+'\n');
+  }catch{
+    process.stderr.write('Could not save in the selected folder. Check write permissions. Encrypted export retained at '+stage+'\n');
+    process.exitCode=1;
+  }
+}

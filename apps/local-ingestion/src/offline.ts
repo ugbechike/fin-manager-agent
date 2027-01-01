@@ -1,3 +1,4 @@
+import {exportPassword,finishFolder} from './folder';
 import {benchmark} from './doctor';
 import {verify} from './runtime';
 import {files,processPdf,report} from './process';
@@ -38,12 +39,14 @@ async function main(){
     report(items.length&&items.every(i=>i.approved)?'Ready for ingest:export.':'Review closed.');
     return;
   }
-  if(mode!=='local')throw Error();
-  if(store.exists()){report('Finish the current batch with ingest:review and ingest:export, or use ingest:cancel.');process.exitCode=1;return;}
-  const list=files(args);
+  const folder=mode==='folder';
+  if(mode!=='local'&&!folder)throw Error();
+  if(!folder&&store.exists()){report('Finish the current batch with ingest:review and ingest:export, or use ingest:cancel.');process.exitCode=1;return;}
+  let list;
+  try{list=files(args);}catch{report('Choose an accessible folder with 1 to 15 PDF files.');process.exitCode=1;return;}
   report('Documents discovered: '+list.length);
-  const key=ask('New private review passphrase (16+ characters):',true);
-  if(key.length<16||key!==ask('Repeat passphrase:',true))throw Error();
+  const key=folder?exportPassword():ask('New private review passphrase (16+ characters):',true);
+  if(!folder&&(key.length<16||key!==ask('Repeat passphrase:',true)))throw Error();
   const items:Item[]=[];
   let skipped=0;
   for(const [i,path] of list.entries()){
@@ -53,12 +56,13 @@ async function main(){
     catch{report('Document failed local verification and was excluded.');continue;}
     if(items.some(other=>other.id===item.id)){skipped++;report('Identical extraction skipped.');continue;}
     items.push(item);
-    store.save(items,key);
+    if(!folder)store.save(items,key);
     try{validate(item);report('Reconciled · verification required.');}
     catch{report('Unresolved · correct in review.');}
   }
   report(items.length+' statements awaiting review · '+skipped+' identical · '+(list.length-items.length-skipped)+' failed · nothing transmitted.');
   if(!items.length)process.exitCode=1;
+  else if(folder)finishFolder(items,key);
 }
 main().catch(()=>{
   report('Stopped safely. Check the sandbox, pinned installation, memory, PDF selection and encrypted batch. No upload attempted.');
