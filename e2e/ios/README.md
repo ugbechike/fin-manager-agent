@@ -16,6 +16,10 @@ Check the XCTest result for one pass and zero skips. Attachments show welcome, c
 
 For Files verification, add one synthetic supported PDF and CSV to On My iPhone. Select both using the paperclip, verify type and balances, choose an account and approve both reviews. Check Money → Import history, compare original bytes and check the app container for remaining copies. Parser and cleanup failure cases also run under `pnpm test`.
 
+## TD column checks
+
+Run `bash e2e/ios/pdf/columns.sh` from the repository root on macOS. It draws synthetic deposit and credit card pages in memory with separate columns, then exercises the native layout reader and shared parser. The assertions cover a blank balance cell, a price inside a description, card rewards, foreign currency notes and a conflicting payment slip.
+
 ## Isolated PDFKit prompt test
 
 Use a disposable checkout and a new simulator. This separate test replaces the root screen in that checkout with a local harness. It exercises the actual StillPDF module and parser without signing in. The fixture files contain only synthetic examples. Never install this harness on a personal device.

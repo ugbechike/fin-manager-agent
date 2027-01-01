@@ -64,3 +64,35 @@ it.each([
   [card.replace('NOV 27 DEC 1','NOV 27'),'PDF_DATE'],
   [card.replace('DEC 2 DEC 3','DEC 2 DEC 30'),'PDF_DATE'],
 ])('rejects TD date or balance conflicts %#',(body,error)=>expect(()=>read(body)).toThrow(error));
+
+const sparse=`Statement of Account Account Type Statement From To
+Branch No. Account No. JAN 31/24 - FEB 29/24
+00000 000000000 UNLIMITED Page 1 of 1
+Description Withdrawals Deposits Date Balance
+BALANCE FORWARD JAN31 100.00
+Netflix -10.00 FEB01
+Pay +20.00 FEB01
+Purchase -5.00 FEB14 105.00
+Shop -3.00 FEB28
+Pay +10.00 FEB29 112.00`;
+it('checks intermittent balances and the period-end amount for TD Unlimited',()=>{
+  const result=read(sparse);
+  expect(result.label).toBe('Chequing');
+  expect(result.draft.statement).toMatchObject({openingBalance:10000,closingBalance:11200,to:'2024-02-29'});
+  expect(result.draft.transactions.map(t=>t.amount)).toEqual([-1000,2000,-500,-300,1000]);
+});
+it.each([
+  [sparse.replace('105.00','106.00'),'PDF_MISMATCH'],
+  [sparse.replace('+20.00','20.00'),'PDF_COLUMNS'],
+  [sparse.replace('112.00','113.00'),'PDF_MISMATCH'],
+  [sparse.replace('FEB29 112.00','FEB28 112.00'),'PDF_BALANCES'],
+  [sparse.replace('-3.00 FEB28','FEB28'),'PDF_COLUMNS'],
+])('rejects ambiguous columns, inconsistent checkpoints and missing end balances %#',(body,error)=>{
+  expect(()=>read(body)).toThrow(error);
+});
+it('reads wrapped card headings and excludes FX annotations from posted amounts',()=>{
+  const result=read(card.replace('Transaction Date Posting Date Activity Description Amount',
+    'TRANSACTIO POSTING\nN DATE DATE ACTIVITY DESCRIPTION AMOUNT($)')
+    .replace('DEC 2 DEC 3','FOREIGN CURRENCY 20.00 USD\n@EXCHANGE RATE 1.3875\nDEC 2 DEC 3'));
+  expect(result.draft.transactions.map(t=>t.amount)).toEqual([-2775,10000]);
+});

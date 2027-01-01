@@ -72,6 +72,7 @@ public class StillPDFModule: Module {
 
   // Banks often draw each column separately. Reassemble text on the same baseline.
   private static func lines(_ page: PDFPage, _ raw: String) -> String {
+    if let layout = StatementLayout.extract(page, raw) { return layout }
     guard page.rotation == 0, let selection = page.selection(for: page.bounds(for: .mediaBox)) else { return raw }
     let pieces = selection.selectionsByLine()
     guard pieces.count <= 4000 else { return raw }

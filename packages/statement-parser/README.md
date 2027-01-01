@@ -6,7 +6,7 @@ Manual entries can supply the entire history. Choose up to ten statements from w
 
 PDFKit extracts text locally, up to 8 MB, 40 pages and one million characters. Select the original digital statement. If PDFKit requires a password, Still prompts in a secure native field. Enter the document password provided by your bank or skip the file. After three unsuccessful attempts, select it again. No unlocked copy is created.
 
-Supported tables include dates with signed amounts, deposits and withdrawals with a running balance on each row, and card statements showing transaction and posting dates with previous and new amounts owed. Yearless month names require a statement period. Use one account per statement. Still checks the opening and closing balances and rejects ambiguous dates, missing columns and inconsistent amounts. Check the direction and purpose of every entry, especially repayments and refunds. Image-only scans, extraction restrictions and unrecognized layouts need a CSV export.
+Supported tables include dates with signed amounts, deposits and withdrawals with verifiable column positions or running balances, and card statements showing transaction and posting dates with previous and new amounts owed. Yearless month names require a statement period. Use one account per statement. Still checks the opening and closing balances and rejects ambiguous dates, missing columns and inconsistent amounts. Check the direction and purpose of every entry, especially repayments and refunds. Image-only scans, extraction restrictions and unrecognized layouts need a CSV export.
 
 ```text
 December 15, 2026 to January 14, 2027
@@ -28,9 +28,9 @@ Date Description Amount
 
 ### TD statement layouts
 
-The parser recognizes Statement of Account tables with Description, Withdrawals, Deposits, Date and Balance, including a statement range such as `AUG 31/26 - SEP 29/26`. Two-digit years are interpreted as 20YY. Each row needs a running balance. When a separate closing balance is absent, the last running balance is accepted only with an explicit period and matching withdrawal and deposit totals. Page carryovers must agree. Branch and account numbers are excluded from the review draft.
+The parser recognizes Statement of Account tables with Description, Withdrawals, Deposits, Date and Balance, including a statement range such as `AUG 31/26 - SEP 29/26`. Two-digit years are interpreted as 20YY. For blank balance cells, PDFKit uses the positions of the withdrawal and deposit columns. Still checks accumulated activity against each printed balance and rejects ambiguous directions. Without a separate closing balance, Still requires a printed final balance plus an explicit period and either matching withdrawal and deposit totals or a final dated checkpoint on the period end for sparse tables. Page carryovers must agree. Branch and account numbers are excluded from the review draft.
 
-For credit cards, the Transaction Date, Posting Date, Activity Description and Amount layout uses the posting date for the statement period. With previous and new balances owed, purchases increase debt and payments reduce it. Check the transaction purpose before approval. This coverage was tested using synthetic layouts, not original bank statements.
+For credit cards, the Transaction Date, Posting Date, Activity Description and Amount layout uses the posting date for the statement period. For supported two-column card pages, PDFKit separates transaction rows from the rewards panel and payment slip. The balance summary supplies the amounts owed. With previous and new balances owed, purchases increase debt and payments reduce it. Check the transaction purpose before approval. This coverage was tested using synthetic layouts, not original bank statements.
 
 ## CSV format
 

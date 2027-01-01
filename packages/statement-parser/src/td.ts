@@ -3,7 +3,7 @@ import {popAmount} from './pdfMoney';
 
 const depositHeader=/^(?:description|descritpion) withdrawals deposits date balance$/i;
 const cardHeader=/^trans(?:action)?\.? date post(?:ing|ed)? date activity description amount$/i;
-const stacked=/^transaction posting(?: activity description amount)?$/i;
+const stacked=/^transaction? posting(?: activity description amount)?$/i;
 const labelledDate=new RegExp('^(statement date|previous statement):? ('+token+')$','i');
 const endDates=new RegExp('^('+token+')\\s*[-–—]?\\s*$','i');
 const totals=/^totals?(?: for (?:this )?(?:period|account))?\s*:?\s+/i;
@@ -19,7 +19,8 @@ export function statementLines(lines:string[]){
     let line=lines[i];
     const h=cleanHeader(line);
     if(card&&labelledDate.test(line))continue;
-    if(card&&stacked.test(h)&&/^date date\b/i.test(lines[i+1]??'')){
+    if(card&&/^(?:foreign currency\b|@?\s*exchange rate\b)/i.test(line))continue;
+    if(card&&stacked.test(h)&&/^(?:n )?date date\b/i.test(lines[i+1]??'')){
       const joined=h+' '+cleanHeader(lines[i+1]);
       if(/activity description amount/i.test(joined)){
         out.push('Transaction Date Posting Date Activity Description Amount');
@@ -32,6 +33,8 @@ export function statementLines(lines:string[]){
       continue;
     }
     if(card&&/^previous statement balance\b/i.test(line))line=line.replace(/^previous statement balance/i,'Previous balance');
+    if(deposit&&/\bunlimited\b/i.test(line)&&!popAmount(line)&&!atStart.test(line)&&
+       (/^unlimited$/i.test(line)||/\bpage \d+ of \d+|\b[A-Z]{3} ?\d{1,2}\/\d{2}\b/i.test(line)))out.push('Account type Chequing');
     if(deposit&&depositHeader.test(h))line='Description Withdrawals Deposits Date Balance';
     if(deposit&&/^(?:account type\b|TD\b)/i.test(line)&&!atStart.test(line)&&!popAmount(line)){
       const kind=line.match(/\b(chequing|checking|savings)\b/i)?.[1];

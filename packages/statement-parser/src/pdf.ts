@@ -67,6 +67,8 @@ export function pdfRows(text:string) {
     body.push(line);
   }
   let header:ReturnType<typeof table>,previous=opening,lastDate='';
+  let sparse=false;
+  let printedLast=false;
   const rows:string[][]=[];
   const amounts:number[]=[];
   for(let i=0;i<body.length;i++){
@@ -93,13 +95,14 @@ export function pdfRows(text:string) {
       header=next;continue;
     }
     if(!header||(/^page \d+\b/i.test(line))||(!header.last&&summary.test(line))||/^period (start|end)\b/i.test(line))continue;
-    let tail=popAmount(line);
-    if(!tail){
+    const noBalance=header.last&&header.split&&dateLast.test(line);
+    let tail=noBalance?undefined:popAmount(line);
+    if(!tail&&!noBalance){
       if(atStart.test(line)||/\d[.,]\d\d\b/.test(line))throw new Error('PDF_LAYOUT');
       continue;
     }
-    const balance=header.running?tail.minor:undefined;
-    let detail=tail.prefix;
+    const balance=header.running?tail?.minor:undefined;
+    let detail=tail?.prefix??line;
     if(header.last){
       const match=detail.match(dateLast);
       if(!match)throw new Error('PDF_DATE');
@@ -110,6 +113,11 @@ export function pdfRows(text:string) {
       tail=popAmount(detail);
       if(!tail)throw new Error('PDF_COLUMNS');
       detail=tail.prefix;
+    }
+    if(!tail)throw new Error('PDF_COLUMNS');
+    if(noBalance){
+      if(!tail.explicit||previous===undefined)throw new Error('PDF_COLUMNS');
+      sparse=true;
     }
     if(!header.last){
       const first=detail.match(atStart);
@@ -128,17 +136,22 @@ export function pdfRows(text:string) {
     if(rows.length>=2000)throw new Error('PDF_LIMIT');
     amounts.push(amount);
     rows.push([lastDate,merchantName(detail)??'',format(amount)]);
-    previous=balance;
+    printedLast=balance!==undefined;
+    previous=noBalance&&previous!==undefined?sum([previous,amount]):balance;
   }
   if(!rows.length)throw new Error('PDF_LAYOUT');
   if(totalsRow&&header?.last&&header.split){
     if(sum(amounts.filter(v=>v>0))!==totalsRow.deposits||
        sum(amounts.filter(v=>v<0))!==-totalsRow.withdrawals)throw new Error('PDF_MISMATCH');
     // A statement can end with verified debit/credit totals rather than a separate closing row.
-    if(closing===undefined&&previous!==undefined&&period){
+    if(closing===undefined&&previous!==undefined&&period&&printedLast){
       closing=previous;
       set('closing_balance',format(closing));
     }
+  }
+  if(sparse&&closing===undefined&&printedLast&&previous!==undefined&&lastDate===period?.to){
+    closing=previous;
+    set('closing_balance',format(closing));
   }
   if(opening===undefined||closing===undefined)throw new Error('PDF_BALANCES');
   if(sum([opening,...amounts])!==closing)throw new Error('PDF_MISMATCH');
