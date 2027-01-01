@@ -10,7 +10,7 @@ const Assessment = z.object({goalId: Id, verifiedMonthlySurplus: Money.nullable(
 export const readTools = ['get_financial_context', 'review_recurring', 'calculate_payday_allocation', 'assess_goals'] as const;
 export const toolDefinitions = readTools.map(name => ({type: 'function' as const, name, strict: true,
   description: name === 'assess_goals' ? 'Assess desired goal timelines against verified sustainable monthly surplus. Alternatives are mutually exclusive, not simultaneous promises.' : name === 'calculate_payday_allocation' ? 'Calculate a read-only allocation from verified cash and dates. Does not create or approve a plan.' :
-    name === 'review_recurring' ? 'Retrieve category-level recurring candidates and separately confirmed usage.' : 'Retrieve minimized confirmed financial context.',
+    name === 'review_recurring' ? 'Review merchant-grouped recurring candidates, separately confirmed decisions and up to six observed months. Coverage can be partial. Only compare periods when spendingTrend is present. Latest interest and minimum refer to one statement only. Bills count includes unfunded bills due by next payday when known.' : 'Retrieve minimized confirmed financial context.',
   parameters: {type: 'object', properties: {}, required: [], additionalProperties: false}}));
 export function executeReadTool(name: string, argumentsJson: string, input: OverviewType): unknown {
   Empty.parse(JSON.parse(argumentsJson));
@@ -21,7 +21,10 @@ export function executeReadTool(name: string, argumentsJson: string, input: Over
       purpose: overview.goals.find(goal => goal.id === goalId)?.purpose, ...assessment}));
   }
   if (name === 'get_financial_context') return minimizedContext(overview);
-  if (name === 'review_recurring') return {candidates: overview.recurring, confirmedUsage: minimizedContext(overview).facts};
+  if (name === 'review_recurring') {
+    const context = minimizedContext(overview);
+    return {candidates:context.recurring,confirmedUsage:context.facts,history:overview.history};
+  }
   if (name === 'calculate_payday_allocation') {
     if (!overview.income || !overview.accounts.length) return {missing: ['Verified balances and income schedule']};
     const dates = new Set(overview.accounts.map(a => a.asOf));

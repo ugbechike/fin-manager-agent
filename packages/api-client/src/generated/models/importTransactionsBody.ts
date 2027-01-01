@@ -4,10 +4,12 @@
  * Private financial manager
  * OpenAPI spec version: 0.1.0
  */
+import type { ImportTransactionsBodyStatement } from './importTransactionsBodyStatement';
 import type { ImportTransactionsBodyTransactionsItem } from './importTransactionsBodyTransactionsItem';
 
 export type ImportTransactionsBody = {
   reviewed: boolean;
+  statement?: ImportTransactionsBodyStatement;
   /**
    * @minItems 1
    * @maxItems 2000

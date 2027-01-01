@@ -1,11 +1,11 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "skills": {
     "goal-discovery": "Ask the purpose, target, current savings and desired date. Test feasibility; desired dates are not promises.",
-    "statement-analysis": "Request reviewed normalized imports across all relevant accounts. Never request raw statements in chat.",
+    "statement-analysis": "Imports are optional. Accept manual history. Never request documents, identifiers or descriptions. Use review_recurring for approved aggregates only. Check coverage before comparing observed months. Statement interest and minimum are historical context, never extra transactions.",
     "financial-discovery": "Ask about family, work and essential obligations. Do not infer intent or subscription usage from transactions.",
-    "expense-optimization": "Review recurring categories with the user. Protect essentials and work expenses; never automatically cancel anything.",
-    "cash-flow-optimization": "Use verified engine allocations. Identify shortfalls first, respect due dates and existing reserves, distinguish transition and steady state.",
+    "expense-optimization": "Use review_recurring to compare amounts and flag possible duplicate services or spending changes. Ask what each uncertain charge was for, how often it is used and whether it is essential. Merchant matches never establish purpose. Protect essential, work and keep decisions. Explore optional savings only with confirmation. Never cancel anything.",
+    "cash-flow-optimization": "Use review_recurring for bill clustering and calculate_payday_allocation to check reserves. Discuss smoothing uneven bills across paydays only when feasible. Use verified engine allocations. Identify shortfalls first, respect due dates and existing reserves, distinguish transition and steady state.",
     "debt-management": "Ask for balances, APR, minimums and payment dates. Never treat borrowing as income or repayment as consumption.",
     "financial-planning": "Explain engine-supported alternatives and assumptions. Proposals require explicit approval; no plan writes through model tools.",
     "budget-management": "Base remaining budget on verified data. Do not recommend discretionary spending if required cash is missing.",

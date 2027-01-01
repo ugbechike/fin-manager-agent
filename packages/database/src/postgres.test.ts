@@ -32,9 +32,19 @@ describe.skipIf(!url)('PostgreSQL encrypted repository integration', () => {
     const second = {...makeAccount(), id: '11111111-1111-4111-8111-111111111111'};
     await repository.update(s => { s.accounts = [first, second]; });
     expect((await repository.read()).accounts.map(account => account.id)).toEqual([first.id, second.id]);
+    await repository.update(s=>{
+      s.transactions.push({id:randomUUID(),accountId:first.id,merchant:'Netflix',source:'csv',reconciled:false,
+        date:'2026-12-01',kind:'expense',category:'other',amount:-500,currency:'CAD',occurrence:1});
+      s.imports.push({id:randomUUID(),accountId:first.id,currency:'CAD',statement:{
+        from:'2026-12-01',to:'2026-12-31',periodSource:'statement',openingBalance:99999,closingBalance:99499}});
+    });
+    const decoded = await repository.read();
+    expect(decoded.transactions[0].merchant).toBe('Netflix');
+    expect(decoded.imports[0].statement.closingBalance).toBe(99499);
     const raw = await pool.query('SELECT payload FROM financial_records');
     expect(JSON.stringify(raw.rows)).not.toContain('123456');
     expect(JSON.stringify(raw.rows)).not.toContain('Chequing');
+    expect(JSON.stringify(raw.rows)).not.toMatch(/Netflix|closingBalance|openingBalance|merchant|2026-12-01/);
     expect(raw.rows[0].payload).toHaveProperty('ciphertext');
     await expect(repository.update(s => { s.accounts.push(makeAccount()); throw new Error('rollback'); })).rejects.toThrow();
     expect((await repository.read()).accounts).toHaveLength(2);

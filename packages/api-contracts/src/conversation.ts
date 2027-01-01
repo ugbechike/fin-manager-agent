@@ -7,8 +7,10 @@ export function isSafeConversation(message: string): boolean {
   if (/\b[A-Z]{2}\d{2}[A-Z0-9 ]{10,30}\b/i.test(message)) return false;
   if (/\b(?:account|card|routing|transit)\s*(?:number|no\.?|#|:)\s*\S+/i.test(message)) return false;
   if (/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/.test(message)) return false;
-  if (message.trimStart().startsWith('%PDF')) return false;
+  if (/%PDF-|data:application\/pdf|JVBERi0/i.test(message) || message.trimStart().startsWith('%PDF')) return false;
+  if (/(?:^|[,;\t])\s*"?date"?\s*[,;\t].*amount/im.test(message)) return false;
+  if (/\d{4}-\d{2}-\d{2}[" ]*[,;\t]\s*"?[+-]?\d/.test(message)) return false;
   const lines = message.split(/\r?\n/);
-  if (lines.length > 2 && lines.filter(line => /[,;\t]/.test(line)).length > 1) return false;
+  if (lines.length >= 2 && lines.filter(line => /[,;\t]/.test(line)).length > 1) return false;
   return true;
 }

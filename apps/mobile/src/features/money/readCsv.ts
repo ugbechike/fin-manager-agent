@@ -1,21 +1,39 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { File } from 'expo-file-system';
-export async function readLocalCsv(): Promise<string | null> {
+import { File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
+import { extractStatement } from '@fin/statement-parser';
+import type { AccountType } from '@fin/api-contracts';
+
+function isPickerCopy(uri: string) {
+  // iOS Expo picker uses UIDocumentPicker(asCopy: true), even with cache copies off.
+  const normalize = (s: string) => s.replace(/^file:\/\/\/private\/var\//, 'file:///var/');
+  const documents = normalize(Paths.document.uri).replace(/\/$/, '');
+  if (!documents.endsWith('/Documents')) return false;
+  const path = normalize(uri);
+  const root = documents.slice(0,-'Documents'.length);
+  return (path.startsWith(root + 'tmp/') || path.startsWith(documents + '/Inbox/')) &&
+    !/\/\.\.?\/|%2e|%2f|%5c|\\|[?#]/i.test(path);
+}
+
+export async function readLocalCsv(account: AccountType) {
   const selection = await DocumentPicker.getDocumentAsync({
-    type: ['text/csv', 'text/plain', 'application/vnd.ms-excel'], copyToCacheDirectory: true,
+    type: ['text/csv','text/plain','application/vnd.ms-excel'], copyToCacheDirectory: false,
+    multiple: false, base64: false,
   });
   if (selection.canceled) return null;
   const asset = selection.assets[0];
-  if (asset.file) {
-    if (!asset.name.toLowerCase().endsWith('.csv') || asset.file.size > 2_000_000) throw new Error('Invalid CSV');
-    return asset.file.text();
-  }
-  const localCopy = new File(asset.uri);
+  const web = asset.file;
+  const owned = !web && Platform.OS === 'ios' && isPickerCopy(asset.uri);
+  const content = Platform.OS === 'android' && asset.uri.startsWith('content://');
+  if (!web && !owned && !content) throw new Error('Unsupported source');
+  const native = web ? undefined : new File(asset.uri);
+  const file = web ?? native!;
   try {
-    if (!asset.name.toLowerCase().endsWith('.csv') || (asset.size ?? localCopy.size) > 2_000_000) throw new Error('Invalid CSV');
-    return await localCopy.text();
+    if (!/\.csv$/i.test(asset.name) || !file.size || file.size > 1_000_000 ||
+      (asset.size ?? 0) > 1_000_000) throw new Error('Unsupported document');
+    return extractStatement('csv', await file.text(), account.id, account.currency);
   } finally {
-    // The picker created this app-private cache copy; the user's original is untouched.
-    if (localCopy.exists) localCopy.delete();
+    if (owned) native?.delete();
+    if (web && asset.uri.startsWith('blob:')) URL.revokeObjectURL(asset.uri);
   }
 }

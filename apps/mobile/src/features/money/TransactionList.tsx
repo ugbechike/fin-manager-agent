@@ -12,7 +12,7 @@ export function TransactionList() {
   return <Card><Title>Your transaction history</Title><LoadState loading={query.isPending} error={query.isError} retry={() => query.refetch()} />
     {query.data?.items.length === 0 && <Body>Your history will appear here after your first import or manual entry.</Body>}
     {query.data?.items.map(item => <React.Fragment key={item.id}><Row label={`${item.date} · ${item.category}`} value={money(item.amount, item.currency)} />
-      <Body>{item.kind} · {item.source}{item.reconciled ? ' · reconciled' : ''}</Body></React.Fragment>)}
+      <Body>{item.merchant && item.merchant + ' · '}{item.kind} · {item.source}{item.reconciled ? ' · reconciled' : ''}</Body></React.Fragment>)}
     {offset > 0 && <Button secondary label="Newer transactions" onPress={() => setOffset(offset - 20)} />}
     {query.data && offset + 20 < query.data.total && <Button secondary label="Older transactions" onPress={() => setOffset(offset + 20)} />}
   </Card>;

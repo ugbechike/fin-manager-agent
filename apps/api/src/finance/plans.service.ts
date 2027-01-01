@@ -39,7 +39,7 @@ export class PlansService {
   async converse(input: z.infer<typeof C.ConversationInput>) {
     const state = await this.repo.read();
     let reply: C.ReplyType;
-    try { reply = C.ManagerReply.parse(await this.manager.reply(input.message, overview(state), input.shareWithModel)); }
+    try { reply = C.ManagerReply.parse(await this.manager.reply(input.message, overview(state,true), input.shareWithModel)); }
     catch { throw new ServiceUnavailableException('The manager is unavailable. Check the configured model and API credentials, or turn off AI sharing to use guided discovery.'); }
     const conversation = C.Conversation.parse({id:randomUUID(),createdAt:new Date().toISOString(),message:input.message,reply});
     return this.repo.update(s => {

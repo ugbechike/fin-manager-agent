@@ -24,7 +24,7 @@ No financial data or credentials are seeded. Sign in with your pre-provisioned S
 
 - Home, Plan, Manager and Money tabs; managed sign-in with native SecureStore session storage.
 - Goals, accounts, income calendars, essential bills, verified reserves and an immutable baseline.
-- Local-only CSV extraction, allowlisted normalized review, explicit import, exact duplicate/manual reconciliation and manual logging.
+- Optional local CSV extraction, reviewed merchant labels, signed balance checks, encrypted statement summaries and manual logging. PDF extraction is pending.
 - Semimonthly, monthly and biweekly pay calendars; business-day adjustments; due-date-aware bill reserves, shortage detection and goal allocations.
 - Private guided discovery; optional minimized OpenAI Responses workflow with strict structured output and read-only tools.
 - Confirmed financial context, versioned proposals and separate plan approval; balance-based progress reporting and deletion.

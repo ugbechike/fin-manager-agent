@@ -1,5 +1,7 @@
 export * from './dates';
 export * from './money';
+export * from './statement';
+export * from './history';
 export * from './planning';
 export * from './transactions';
 export * from './projections';

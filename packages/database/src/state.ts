@@ -1,10 +1,10 @@
 import { z } from 'zod/v3';
-import { Account, Transaction, Goal, Obligation, IncomeInput, Fact, Baseline, Plan, Conversation } from '@fin/api-contracts';
-export const StateSchema = z.object({accounts: z.array(Account), transactions: z.array(Transaction), goals: z.array(Goal),
+import { Account, StoredStatement, Transaction, Goal, Obligation, IncomeInput, Fact, Baseline, Plan, Conversation } from '@fin/api-contracts';
+export const StateSchema = z.object({imports: z.array(StoredStatement).default([]), accounts: z.array(Account), transactions: z.array(Transaction), goals: z.array(Goal),
   obligations: z.array(Obligation), income: IncomeInput.nullable(), facts: z.array(Fact), baseline: Baseline.nullable(),
   plans: z.array(Plan), conversations: z.array(Conversation)}).strict();
 export type State = z.infer<typeof StateSchema>;
-export const emptyState = (): State => ({accounts: [], transactions: [], goals: [], obligations: [], income: null,
+export const emptyState = (): State => ({imports: [], accounts: [], transactions: [], goals: [], obligations: [], income: null,
   facts: [], baseline: null, plans: [], conversations: []});
 export interface Repository {
   read(): Promise<State>;

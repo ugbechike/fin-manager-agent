@@ -1,3 +1,4 @@
+import { Merchant } from './merchant';
 import { z } from 'zod/v3';
 export const Money = z.number().int().safe().min(-1_000_000_000_000).max(1_000_000_000_000);
 export const PositiveMoney = Money.refine(v => v >= 0, 'Must be nonnegative');
@@ -8,10 +9,17 @@ export const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v => {
 export const Id = z.string().uuid();
 export const Category = z.enum(['housing','groceries','transport','utilities','subscription','family','work','health','other']);
 export const TransactionKind = z.enum(['income','expense','refund','transfer','repayment','borrowing','interest','saving','investment','debt-principal']);
-// Never accept merchant descriptions, names, references, or raw statement fields.
+export { Merchant };
+export const Statement = z.object({
+  from: Day, to: Day, periodSource: z.enum(['statement','transactions']),
+  openingBalance: Money.optional(), closingBalance: Money.optional(),
+  interestCharges: Money.min(0).optional(), minimumPayment: Money.min(0).optional(),
+}).strict().refine(v => v.from <= v.to, 'Invalid statement period');
+export const StoredStatement = z.object({id: Id, accountId: Id, currency: Currency, statement: Statement}).strict();
+export type StatementType = z.infer<typeof Statement>;
 const TransactionFields = z.object({
   accountId: Id, date: Day, amount: Money, currency: Currency, category: Category,
-  kind: TransactionKind, occurrence: z.number().int().min(1).max(1000).default(1),
+  merchant: Merchant.optional(), kind: TransactionKind, occurrence: z.number().int().min(1).max(1000).default(1),
 }).strict();
 const validSign = (value: { kind: z.infer<typeof TransactionKind>; amount: number }) => {
   if (['income', 'refund', 'borrowing'].includes(value.kind)) return value.amount >= 0;
@@ -38,7 +46,7 @@ export const IncomeInput = z.object({currency: Currency, amountPerPayday: Positi
 export const FactInput = z.object({category: Category, decision: z.enum(['essential','work','keep','review','reduce','cancel']),
   usage: z.enum(['daily','weekly','monthly','rarely','unknown']), confirmed: z.literal(true)}).strict();
 export const Fact = FactInput.extend({id: Id}).strict();
-export const ImportInput = z.object({reviewed: z.literal(true), transactions: z.array(TransactionInput).min(1).max(2000)}).strict();
+export const ImportInput = z.object({reviewed: z.literal(true), statement: Statement.optional(), transactions: z.array(TransactionInput).min(1).max(2000)}).strict();
 export const BaselineInput = z.object({from: Day, to: Day, confirmed: z.literal(true)}).strict().refine(v => v.to >= v.from);
 export const Baseline = z.object({id: Id, from: Day, to: Day, currency: Currency, income: Money, spending: Money,
   savings: Money, investments: Money, debtPrincipal: Money, interest: Money, netWorth: Money, createdAt: z.string()}).strict();

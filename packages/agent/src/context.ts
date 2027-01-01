@@ -13,7 +13,8 @@ export function minimizedContext(input: OverviewType) {
       interest: overview.baseline.interest} : null,
     goals: overview.goals.map(({purpose, target, current, targetDate, monthlyContribution}) => ({purpose, target, current, targetDate, monthlyContribution})),
     facts: overview.facts.map(({category, decision, usage}) => ({category, decision, usage})),
-    recurring: overview.recurring.map(({category, amount, count}) => ({category, amount, count})),
+    recurring: overview.recurring.slice(0,24).map(({category,amount,count,previousAmount,possibleOverlap,merchant},index) =>
+      ({category,amount,count,previousAmount,possibleOverlap,merchantMatched:Boolean(merchant),candidate:index+1})),
     nextPayday: overview.nextPayday,
     approvedPlan: plan ? {...plan, allocations: plan.allocations.map(({label, dueDate, amount}) => ({label, dueDate, amount})),
       goalAllocations: plan.goalAllocations.map(({purpose, amount}) => ({purpose, amount}))} : null,

@@ -29,7 +29,7 @@ export default function MoneyScreen() {
         <Button label="Log a transaction" secondary onPress={() => setForm(transactionForm(account.id, account.currency))} />
       </Card><ImportCard key={account.id} account={account} /></>}
       {form && <EntryForm key={form.path} spec={form} onClose={() => setForm(null)} />}
-      {!query.data.baseline && <Card><Title>Establish your baseline</Title><Body>Once all accounts and the full history are imported and reviewed, confirm the period to start tracking progress.</Body>
+      {!query.data.baseline && <Card><Title>Establish your baseline</Title><Body>Review your accounts and history from manual entries or optional imports. Confirm the period to start tracking progress.</Body>
         <Button label="Review my starting point" secondary onPress={() => setForm(baselineForm)} /></Card>}
       <TransactionList /><DeleteData />
     </>}

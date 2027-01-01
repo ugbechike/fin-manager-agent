@@ -6,6 +6,7 @@
  */
 import type { ImportTransactionsBodyTransactionsItemCurrency } from './importTransactionsBodyTransactionsItemCurrency';
 import type { ImportTransactionsBodyTransactionsItemCategory } from './importTransactionsBodyTransactionsItemCategory';
+import type { ImportTransactionsBodyTransactionsItemMerchant } from './importTransactionsBodyTransactionsItemMerchant';
 import type { ImportTransactionsBodyTransactionsItemKind } from './importTransactionsBodyTransactionsItemKind';
 
 export type ImportTransactionsBodyTransactionsItem = {
@@ -19,6 +20,7 @@ export type ImportTransactionsBodyTransactionsItem = {
   amount: number;
   currency: ImportTransactionsBodyTransactionsItemCurrency;
   category: ImportTransactionsBodyTransactionsItemCategory;
+  merchant?: ImportTransactionsBodyTransactionsItemMerchant;
   kind: ImportTransactionsBodyTransactionsItemKind;
   /**
    * @minimum 1

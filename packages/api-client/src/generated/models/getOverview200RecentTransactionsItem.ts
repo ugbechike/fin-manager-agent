@@ -6,6 +6,7 @@
  */
 import type { GetOverview200RecentTransactionsItemCurrency } from './getOverview200RecentTransactionsItemCurrency';
 import type { GetOverview200RecentTransactionsItemCategory } from './getOverview200RecentTransactionsItemCategory';
+import type { GetOverview200RecentTransactionsItemMerchant } from './getOverview200RecentTransactionsItemMerchant';
 import type { GetOverview200RecentTransactionsItemKind } from './getOverview200RecentTransactionsItemKind';
 import type { GetOverview200RecentTransactionsItemSource } from './getOverview200RecentTransactionsItemSource';
 
@@ -20,6 +21,7 @@ export type GetOverview200RecentTransactionsItem = {
   amount: number;
   currency: GetOverview200RecentTransactionsItemCurrency;
   category: GetOverview200RecentTransactionsItemCategory;
+  merchant?: GetOverview200RecentTransactionsItemMerchant;
   kind: GetOverview200RecentTransactionsItemKind;
   /**
    * @minimum 1

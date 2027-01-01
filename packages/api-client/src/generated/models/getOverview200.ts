@@ -10,6 +10,7 @@ import type { GetOverview200ObligationsItem } from './getOverview200ObligationsI
 import type { GetOverview200Income } from './getOverview200Income';
 import type { GetOverview200FactsItem } from './getOverview200FactsItem';
 import type { GetOverview200Baseline } from './getOverview200Baseline';
+import type { GetOverview200History } from './getOverview200History';
 import type { GetOverview200PlansItem } from './getOverview200PlansItem';
 import type { GetOverview200RecentTransactionsItem } from './getOverview200RecentTransactionsItem';
 import type { GetOverview200RecurringItem } from './getOverview200RecurringItem';
@@ -24,6 +25,7 @@ export type GetOverview200 = {
   facts: GetOverview200FactsItem[];
   /** @nullable */
   baseline: GetOverview200Baseline;
+  history?: GetOverview200History;
   plans: GetOverview200PlansItem[];
   recentTransactions: GetOverview200RecentTransactionsItem[];
   recurring: GetOverview200RecurringItem[];

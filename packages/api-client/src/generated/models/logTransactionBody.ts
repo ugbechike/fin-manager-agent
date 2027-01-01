@@ -6,6 +6,7 @@
  */
 import type { LogTransactionBodyCurrency } from './logTransactionBodyCurrency';
 import type { LogTransactionBodyCategory } from './logTransactionBodyCategory';
+import type { LogTransactionBodyMerchant } from './logTransactionBodyMerchant';
 import type { LogTransactionBodyKind } from './logTransactionBodyKind';
 
 export type LogTransactionBody = {
@@ -19,6 +20,7 @@ export type LogTransactionBody = {
   amount: number;
   currency: LogTransactionBodyCurrency;
   category: LogTransactionBodyCategory;
+  merchant?: LogTransactionBodyMerchant;
   kind: LogTransactionBodyKind;
   /**
    * @minimum 1

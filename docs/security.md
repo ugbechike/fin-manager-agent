@@ -11,6 +11,14 @@
 - Bounded model loop, request deadline/retry limit, strict tool inputs and output schemas, `store:false`, exact model availability check, no shell/SQL/payment/write tools.
 - Native session tokens in SecureStore; no financial disk cache. Web preview session storage is memory-only.
 
+## Statement boundary
+
+The picker disables secondary cache copies and web base64 conversion. iOS uses the installed Expo picker's import mode. Only returned app-private temporary or Inbox paths can be deleted. Android content providers are read without deletion. Web object URLs are revoked. Cancellation before selection creates no app copy. Cleanup runs before review on success and on read, format and parse failures. Cleanup errors block submission. Files outside supported locations fail closed. Device crashes, OS-managed caches, the clipboard and physical memory erasure are outside these guarantees. No intermediate text or JSON files are written.
+
+Only the approved strict JSON request can reach the import service. No arbitrary merchant field, source path, original document, reference, name or address is accepted. The shared catalog may miss or misidentify businesses, so users can correct or omit a candidate. The application stores approved transaction and statement payloads through the existing AES-256-GCM repository. Merchant labels are visible to the authenticated owner. Optional model access receives indexed recurring summaries, observed spending totals and selected statement figures through bounded tools. It receives neither merchant names nor transaction rows. Keep PDF disabled until extraction, cleanup and reconciliation are independently tested on device.
+
+Before using private files, test picker success, cancellation and failure with synthetic files on each target OS. Unit tests simulate the native file API. Verify that the source remains, that the temporary copy is gone and that no import request occurs before approval.
+
 ## Automated evidence
 
 Tests cover valid/invalid JWT claims, unauthorized API requests, unknown/raw fields, local sanitization, prompt isolation, invalid model output, immutable state, approval requirements, exact-match reconciliation, integer money, pay calendars, transition reserves, cash shortages and goals. Real PostgreSQL tests verify ciphertext-only payloads, concurrent updates, rollback, user isolation and deletion using synthetic data.

@@ -36,7 +36,12 @@ export default function ManagerScreen() {
     </Card>
     {manager.draft && <ExpenseDraftCard draft={manager.draft} accounts={overview.data?.accounts ?? []} onDone={manager.finishDraft} onCancel={manager.cancelDraft} />}
     <Card><Title>Keep the things that matter</Title><Body>Essential for your household? Important for work? Tell your manager before changing an expense.</Body>
-      {overview.data?.recurring.map((item, index) => <Row key={index} label={`${item.category} · ${item.count} payments`} value={money(item.amount, overview.data?.currency ?? 'CAD')} />)}
+      {overview.data?.recurring.map((item, index) => <React.Fragment key={index}>
+        <Row label={`${index+1}. ${item.merchant ?? item.category} · ${item.count} payments`} value={money(item.amount, overview.data?.currency ?? 'CAD')} />
+        {item.previousAmount !== undefined && item.previousAmount !== item.amount &&
+          <Body>Previously {money(item.previousAmount, overview.data?.currency ?? 'CAD')}. Was this a price change or a different purchase?</Body>}
+        {item.possibleOverlap && <Body>Another subscription covers similar dates. Do you use both for different purposes?</Body>}
+      </React.Fragment>)}
       <Body>Recurring amounts are candidates for review, not proof that you have a subscription or do not use it.</Body>
       <Button secondary label="Review a category & usage" onPress={() => setReviewing(true)} />
       {overview.data?.facts.map(fact => <Body key={fact.id}>{fact.category}: {fact.decision} · usage {fact.usage}</Body>)}

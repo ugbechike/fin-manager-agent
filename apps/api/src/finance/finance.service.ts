@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod/v3';
 import * as C from '@fin/api-contracts';
 import { Repository } from '@fin/database';
-import { assessGoals, reconcile, measureProgress } from '@fin/financial-engine';
+import { assessGoals, reconcile, measureProgress, validateStatement } from '@fin/financial-engine';
 import { createBaseline, dayNow, currencyOf, overview, sameCurrency } from './queries';
 export const REPOSITORY = Symbol('REPOSITORY');
 @Injectable()
@@ -58,14 +58,36 @@ export class FinanceService {
       return item;
     });
   }
-  async import(input: z.infer<typeof C.ImportInput>) { return this.addTransactions(input.transactions,'csv'); }
+  async import(input: z.infer<typeof C.ImportInput>) { return this.addTransactions(input.transactions,'csv',input.statement); }
   async manual(input: z.infer<typeof C.TransactionInput>) { return this.addTransactions([input],'manual'); }
-  private async addTransactions(inputs: z.infer<typeof C.TransactionInput>[], source: 'manual'|'csv') {
+  private async addTransactions(inputs: z.infer<typeof C.TransactionInput>[], source: 'manual'|'csv', statement?: C.StatementType) {
     return this.repo.update(s => {
       for (const item of inputs) {
         const account = s.accounts.find(a => a.id === item.accountId);
         if (!account || account.currency !== item.currency) throw new BadRequestException('Select an account with matching currency.');
         sameCurrency(s,item.currency);
+      }
+      if (source === 'csv') {
+        try { validateStatement(inputs,statement); }
+        catch { throw new BadRequestException('Check statement dates, amounts, occurrences and balances.'); }
+      }
+      if (statement) {
+        const {accountId,currency} = inputs[0];
+        const prior = s.imports.find(record => record.accountId === accountId &&
+          record.statement.from === statement.from && record.statement.to === statement.to);
+        if (!prior) s.imports.push({id:randomUUID(),accountId,currency,statement});
+        else {
+          for (const key of ['openingBalance','closingBalance','interestCharges','minimumPayment'] as const) {
+            if (prior.statement[key] !== undefined && statement[key] !== undefined && prior.statement[key] !== statement[key]) {
+              throw new BadRequestException('Conflicting statement details for this period.');
+            }
+          }
+          const merged = {...prior.statement,...statement};
+          if (prior.statement.periodSource === 'statement') merged.periodSource = 'statement';
+          try { validateStatement(inputs,merged); }
+          catch { throw new BadRequestException('The new activity conflicts with previously reviewed balances.'); }
+          prior.statement = merged;
+        }
       }
       const result = reconcile(s.transactions, inputs, source);
       s.transactions = result.transactions;

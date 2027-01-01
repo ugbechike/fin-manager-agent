@@ -4,9 +4,18 @@
  * Private financial manager
  * OpenAPI spec version: 0.1.0
  */
+import type { GetOverview200RecurringItemCategory } from './getOverview200RecurringItemCategory';
+import type { GetOverview200RecurringItemMerchant } from './getOverview200RecurringItemMerchant';
 
 export type GetOverview200RecurringItem = {
-  category: string;
+  category: GetOverview200RecurringItemCategory;
+  merchant?: GetOverview200RecurringItemMerchant;
+  /**
+   * @minimum -1000000000000
+   * @maximum 1000000000000
+   */
+  previousAmount?: number;
+  possibleOverlap?: boolean;
   /**
    * @minimum -1000000000000
    * @maximum 1000000000000

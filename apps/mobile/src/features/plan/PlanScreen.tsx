@@ -31,7 +31,7 @@ export default function PlanScreen() {
       {form && <EntryForm key={form.path} spec={form} onClose={() => setForm(null)} />}
       <Card><Title>Make a plan for today</Title><Body>First update every account balance in Money for the selected date. Confirm all bills, existing reserves, and your baseline. A proposal always needs your approval.</Body>
         <Field label="Plan date (YYYY-MM-DD)" value={date} onChangeText={setDate} />
-        {!data.baseline && <Notice>Confirm your imported history in Money before proposing a plan.</Notice>}
+        {!data.baseline && <Notice>Confirm your manual or imported history in Money before proposing a plan.</Notice>}
         {action.error && <Notice error>{action.error}</Notice>}
         <Button label="Balances verified — propose a plan" onPress={() => action.propose(date)} busy={action.busy} disabled={!data.baseline || !data.income} />
       </Card>

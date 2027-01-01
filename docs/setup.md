@@ -53,7 +53,7 @@ Press `i` for an installed iOS simulator or use an EAS build. `localhost` works 
 1. Sign in; add a goal on Home (target, current amount, desired date and monthly contribution).
 2. In Money, add accounts and verified balances. Credit card/line-of-credit liabilities use negative balances. Do not include credit limits as cash.
 3. In Plan, set income, schedule, holiday adjustments, minimum cash buffer, bills, exact next due dates and already-reserved amounts. Savings account balances are protected from payday spending.
-4. Export CSV history locally for all accounts, ideally three matching months. See the parser README. Select an account, extract locally, review **every transaction type and category**, then confirm import. No PDF upload exists. Internal transfers, credit repayments and new borrowing must be classified explicitly.
+4. Log history manually or use an optional [CSV import](../packages/statement-parser/README.md). Select an account, review merchants, purposes, categories and statement figures, then approve. PDF extraction is pending. Internal transfers, credit repayments and new borrowing must be classified explicitly.
 5. Confirm the coverage period and baseline once you have reconciled the records. It is immutable; subsequent progress compares confirmed balances with it.
 6. Use Manager for discovery and confirm essential/work expenses and actual usage. Optional AI sharing sends classified intent and selected verified facts/totals, not raw chat or statements. Guided discovery works without an OpenAI key.
 7. Update all balances to the plan date, propose a plan, inspect assumptions/shortages, then explicitly approve it. No money moves. Update bill reserves and next due dates after actual payments; approval does not imply they happened.

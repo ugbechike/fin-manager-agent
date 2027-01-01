@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fin/api-contracts": "workspace:*",
+    "@fin/financial-engine": "workspace:*",
     "decimal.js": "^10.6.0",
     "zod": "^4.6.6"
   }

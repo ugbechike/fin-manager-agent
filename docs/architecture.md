@@ -6,7 +6,15 @@ NestJS controllers authenticate, validate and delegate to domain services. Zod c
 
 `financial-engine` owns money arithmetic, schedules, summaries, reconciliation, projections and allocations. Amounts are integer minor units; Decimal.js handles fractional arithmetic. A profile uses one CAD or USD currency; there is no hidden FX conversion. Savings accounts are protected and credit limits never become income or available cash.
 
-`statement-parser` runs on-device, accepts bounded CSV and produces only account UUID, date, amount, currency, enum classification and occurrence. Merchant descriptions, references, names, addresses and unknown columns do not survive extraction. Exact-match reconciliation is deliberately conservative; ambiguous matches require user review.
+## Optional statement ingestion
+
+Manual history remains available. The mobile picker passes bounded text to a local TransactionSource. CSV is enabled. PDF has no verified local adapter and fails closed. The draft contains only strict transaction rows and a statement summary. A shared catalog maps recognizable prefixes to business labels, independent of reviewed category and purpose. Unknown names disappear. Signed minor units encode direction without a second mutable sign field. The app distinguishes explicit periods from observed activity dates.
+
+The picker releases temporary resources before displaying the draft. Editing a row resets approval and recalculates occurrence numbers. On approval the financial engine checks dates, account, currency, occurrence and balance arithmetic locally. The authenticated API repeats validation before reconciling exact matches and persisting the batch atomically. The existing encrypted imports kind stores a summary per account and period. Repeated metadata must agree. Interest and minimum payment summaries never become ledger entries. See the [CSV guide](../packages/statement-parser/README.md) for edge cases.
+
+Monthly recurrence groups use account, kind, category and normalized merchant. Unknown merchants fall back to equal amounts. The latest uninterrupted run of charges 20–40 days apart is a candidate. Overlapping user-classified subscriptions and changed prices prompt questions. The manager uses at most 24 candidates and six observed months. Spending comparisons require consecutive full months in confirmed baseline coverage. A pattern cannot confirm usage, purpose or a new memory.
+
+## Storage and discovery
 
 PostgreSQL stores an authorized-user table, encrypted typed records and non-sensitive audit events with foreign keys and cascade deletion. Sensitive record payloads use versioned authenticated encryption bound to their user/kind/id. Transaction-scoped advisory locks serialize single-user state updates; immutable baselines and approved plan contents are checked before writes. See the database README for why this initial small-data implementation rewrites the encrypted state and the limits of that design.
 

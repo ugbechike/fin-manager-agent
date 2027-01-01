@@ -1,6 +1,6 @@
 import { z } from 'zod/v3';
 import { isSafeConversation } from './conversation';
-import { Money, Currency, Day, Id, Account, Goal, Obligation, IncomeInput, Fact, Baseline, Transaction } from './domain';
+import { Merchant, Category, Money, Currency, Day, Id, Account, Goal, Obligation, IncomeInput, Fact, Baseline, Transaction } from './domain';
 export const Allocation = z.object({obligationId: Id, label: z.string(), dueDate: Day, amount: Money}).strict();
 export const GoalAllocation = z.object({goalId: Id, purpose: z.string(), amount: Money}).strict();
 export const PlanResult = z.object({currency: Currency, date: Day, nextPayday: Day.nullable(),
@@ -16,10 +16,17 @@ export const ManagerReply = z.object({message: z.string().max(4000), questions: 
   suggestedAction: z.enum(['goals','import','review','propose-plan','none']),
   evidence: z.array(z.string().max(500)).max(10), modelUsed: z.boolean()}).strict();
 export const Conversation = z.object({id: Id, createdAt: z.string(), message: z.string(), reply: ManagerReply}).strict();
-export const Recurring = z.object({category: z.string(), amount: Money, count: z.number().int(), needsReview: z.boolean()}).strict();
+export const HistorySignals = z.object({
+  monthly: z.array(z.object({month:z.string().regex(/^\d{4}-\d{2}$/), spending:Money}).strict()).max(6),
+  spendingTrend: z.enum(['higher','lower','unchanged']).optional(),
+  unclassified: z.boolean(), billsBeforePayday: z.number().int().nonnegative(),
+  latestInterest: Money.optional(), latestMinimum: Money.optional(),
+}).strict();
+export const Recurring = z.object({category: Category, merchant: Merchant.optional(),
+  previousAmount: Money.optional(), possibleOverlap: z.boolean().optional(), amount: Money, count: z.number().int(), needsReview: z.boolean()}).strict();
 export const Overview = z.object({accounts: z.array(Account), goals: z.array(Goal), obligations: z.array(Obligation),
   income: IncomeInput.nullable(), facts: z.array(Fact), baseline: Baseline.nullable(),
-  plans: z.array(Plan), recentTransactions: z.array(Transaction), recurring: z.array(Recurring),
+  history: HistorySignals.optional(), plans: z.array(Plan), recentTransactions: z.array(Transaction), recurring: z.array(Recurring),
   nextPayday: Day.nullable(), currency: Currency.nullable()}).strict();
 export const Progress = z.object({baseline: Baseline.nullable(), currentNetWorth: Money, change: Money.nullable(),
   message: z.string()}).strict();

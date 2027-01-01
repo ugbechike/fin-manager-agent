@@ -6,7 +6,7 @@ export function classifyIntent(message: string): SkillName {
   if (/salary|payday|paycheque|rent|bill|cash flow/i.test(message)) return 'cash-flow-optimization';
   if (/goal|sav(e|ing)|deadline|target/i.test(message)) return 'goal-discovery';
   if (/import|statement|transaction/i.test(message)) return 'statement-analysis';
-  if (/subscription|cancel|expense|reduce/i.test(message)) return 'expense-optimization';
+  if (/subscription|cancel|expense|reduce|merchant|duplicate|recurring/i.test(message)) return 'expense-optimization';
   if (/progress|improv|baseline/i.test(message)) return 'progress-evaluation';
   if (/remember|family|work|essential/i.test(message)) return 'financial-memory';
   if (/budget|spend/i.test(message)) return 'budget-management';

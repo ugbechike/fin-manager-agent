@@ -1,20 +1,33 @@
-# Local CSV import
+# Optional on-device statement import
 
-`parseStatement(csv, accountId, currency)` runs entirely on the device and returns only the shared strict transaction contract. It never includes original row text, descriptions, names, addresses, bank account numbers or references in its result or error messages. No network or filesystem API is used.
+Manual entries can supply the entire history. For a CSV, select a generic account in Money. The parser takes its UUID and currency from the app. Keep original documents out of chat. PDF support is pending a verified on-device extractor. There is no remote fallback.
 
-Required headers: `date,amount`. Dates use YYYY-MM-DD and amounts use plain decimals (for example `-12.34`). Banking sign convention: credits positive, debits negative. Optional headers: `kind,category,currency`. Extra columns are discarded. Unknown categories become `other`; invalid kinds are rejected. Quoted commas, escaped quotes, CRLF and multiline fields are supported. Maximum 1 MB and 2,000 rows per import.
+## CSV format
 
-Example using synthetic values:
+Choose a UTF-8 CSV up to 1 MB and 2,000 transactions. Pasted input is limited to one million characters. Quoted commas, CRLF and escaped quotes work. Include one header row and use one account and currency per file.
+
+| Column | Meaning |
+| --- | --- |
+| date | Required calendar date in YYYY-MM-DD form |
+| amount | Required signed, nonzero decimal with up to two fractional digits. A debit is negative and a credit positive |
+| direction | Optional debit or credit, checked against the sign |
+| currency | CAD or USD matching the account |
+| merchant, merchant_name or description | Local business lookup in that order. Unrecognized text is dropped |
+| kind, category | Review each suggested value. A sign alone cannot distinguish a refund from borrowing |
+| period_start, period_end | Provide both dates or neither. Without dates, the app labels the first and last transaction as activity coverage |
+| opening_balance, closing_balance | Signed decimal amounts. Use negative balances for debts |
+| interest_charges, minimum_payment | Nonnegative decimal amounts for this period |
+
+Statement fields can appear on one row or repeat consistently. Other columns are discarded. Conflicting dates or amounts stop the import. When both balances are available, opening balance plus all signed amounts must equal closing balance to the cent. With missing balances only transaction and date checks apply. Summary values never create extra transactions or update the account balance.
 
 ```csv
-date,amount,kind,category,currency
-2026-12-01,-100.00,expense,groceries,CAD
-2026-12-15,2000.00,income,work,CAD
-2026-12-16,-100.00,transfer,other,CAD
+date,amount,description,kind,category,opening_balance,closing_balance
+2026-12-01,-12.50,NETFLIX.COM REF SAMPLE,expense,subscription,100.00,107.50
+2026-12-15,20.00,,refund,other,,
 ```
 
-The user must review normalized types before sending: amount signs alone cannot distinguish income from borrowing/refunds, or expenses from transfers/card repayments. Categorize both sides of internal transfers as `transfer`. Credit-card repayments are `repayment`, not new consumption. Categorize only a source contribution as `saving`/`investment`; its matching destination is a `transfer`.
+## Review
 
-The engine identifies duplicate rows by account, date, signed amount, currency, kind and occurrence. Occurrence preserves multiple identical same-day rows in a full statement. Re-import full statements rather than differently ordered partial subsets of identical transactions. Manual matching is exact; differing dates, amounts or classifications require user review. No fuzzy matching silently removes potentially genuine spending.
+Check dates, signs, merchants, types and categories before approval. Select a listed business or omit it. Raw descriptions and custom merchant strings cannot be saved. Use transfer for internal transfers, repayment for card payments, and borrowing for new credit. Classify only the contribution side as saving or investment. The other side is a transfer.
 
-PDF extraction, automatic institution-specific column mapping, automatic merchant classification and remote raw-file processing are intentionally absent. Convert files locally to the documented format, review locally, then approve transmission of only normalized rows.
+The matching key is account, date, signed amount, currency, kind, merchant and occurrence. Occurrence distinguishes equal same-day payments. A single older unnamed entry can match a named charge when no exact unnamed row needs it. An exact manual match keeps its ID. Import full periods consistently. Partial overlapping files, changed merchant labels or changed kinds can produce ambiguous matches. Verify history before establishing a baseline.

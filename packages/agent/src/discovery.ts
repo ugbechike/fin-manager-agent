@@ -10,7 +10,7 @@ export function discovery(message: string, overview: OverviewType): ReplyType {
     questions.push('What are you saving for, how much do you already have, and when would you like to reach it?');
     action = 'goals';
   } else if (!overview.baseline) {
-    response = 'Your goal is saved. Review and import your financial history, then confirm a baseline before treating spending estimates as verified.';
+    response = 'Your goal is saved. Log transactions manually or review an optional statement import, then confirm a baseline before treating spending estimates as verified.';
     questions.push('Have you included chequing, savings, credit card and line of credit activity for the same period?');
     action = 'import';
   } else if (!overview.income || !overview.accounts.length) {
@@ -27,6 +27,26 @@ export function discovery(message: string, overview: OverviewType): ReplyType {
   if (intent === 'debt-management') questions.push('What are each debt’s balance, interest rate, minimum payment and due date?');
   if (overview.facts.some(f => f.decision === 'essential' || f.decision === 'work')) {
     questions.push('Your confirmed household and work needs are protected. Are there optional expenses you would like to review?');
+  }
+  const history = overview.history;
+  if (history?.spendingTrend && (intent === 'budget-management' || intent === 'expense-optimization')) {
+    response += ` Spending was ${history.spendingTrend} across the last two comparable full months in your confirmed period.`;
+    if (history.spendingTrend === 'higher') questions.push('Which increases were one-time costs, and which could you redirect toward savings?');
+  }
+  if (overview.facts.some(f=>['reduce','cancel'].includes(f.decision)) && intent === 'expense-optimization') {
+    questions.push('Which expenses you marked for reduction could free up cash after bills and essential needs?');
+  }
+  if (history?.unclassified || overview.recurring.some(row => row.category === 'other')) {
+    questions.push('What were the unclassified expenses for, and which were essential?');
+  }
+  if (overview.recurring.some(row => row.possibleOverlap)) {
+    questions.push('Do the overlapping subscriptions serve different needs, or could one replace another?');
+  }
+  if (overview.recurring.some(row => row.previousAmount !== undefined && row.amount !== row.previousAmount)) {
+    questions.push('Has a recurring price changed, or were these separate purchases?');
+  }
+  if (history && history.billsBeforePayday > 1 && intent === 'cash-flow-optimization') {
+    questions.unshift('Several bills still need funding by payday. Could earlier pay periods cover part of those reserves?');
   }
   const plan = overview.plans.find(p => p.status === 'approved');
   if (plan?.result.shortage) response = 'Your approved allocation identifies a cash shortage. Cover required bills and minimum cash before optional spending, extra savings or accelerated debt payments.';
