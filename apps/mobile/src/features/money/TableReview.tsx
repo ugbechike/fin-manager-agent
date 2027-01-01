@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import {Body,Button,Card,Field,Notice,Row,Title} from '@fin/design-system';
-import {confirmTable,resolveDate,type Candidate,type LocalTable} from '@fin/statement-parser';
+import {displayMerchant,MerchantReview} from './MerchantReview';
+import {localWords,confirmTable,resolveDate,type Candidate,type LocalTable} from '@fin/statement-parser';
 import {money,minorUnits} from '../../shared/format';
 import type {Preview} from './readCsv';
 
@@ -68,10 +69,12 @@ export function TableReview({initial,next,browse}:{initial:LocalTable;browse?:(t
         try{value=money(minorUnits(r.amount),initial.currency);}catch{value='Check amount';}
       }
       return <Card key={i}>
-        <Row label={(i+1)+'. '+(r.merchant??'Unknown merchant')} value={value}/>
+        <Row label={(i+1)+'. '+displayMerchant(r[localWords])} value={value}/>
         <Body>{dateLabel(r,from,to)}</Body>
         <Button secondary label={edit===i?'Done editing':'Edit row '+(i+1)} onPress={()=>select(edit===i?undefined:i)}/>
         {edit===i&&<>
+          <MerchantReview words={r[localWords]}
+            change={words=>update(i,{[localWords]:words})}/>
           <Field label="Date (YYYY-MM-DD)" value={r.date} onChangeText={date=>update(i,{date})}/>
           <Field label="Signed amount (negative for debit)" value={r.amount} onChangeText={amount=>update(i,{amount})}/>
         </>}

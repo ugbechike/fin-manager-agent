@@ -3,7 +3,8 @@ import {ActivityIndicator} from 'react-native';
 import {TableReview} from './TableReview';
 import {Account,AccountInput,AccountType,Currency} from '@fin/api-contracts';
 import {Body,Button,Card,Choices,Field,Heading,Notice,Page,Row,Title} from '@fin/design-system';
-import {validateStatement} from '@fin/statement-parser';
+import {displayMerchant} from './MerchantReview';
+import {localWords,validateStatement} from '@fin/statement-parser';
 import {useAction,useOverview} from '../../shared/api';
 import {minorUnits,money} from '../../shared/format';
 import {groupBatch,pickStatements,Preview,Selection} from './readCsv';
@@ -32,7 +33,7 @@ function ConfirmAccount({preview,accounts,next}:{preview:Preview;accounts:Accoun
   return <Card><Title>Extracted activity</Title>
     <Body>{from} – {to} · {draft.transactions.length} entries</Body>
     {draft.transactions.slice(page*5,page*5+5).map((r,n)=>
-      <Row key={page*5+n} label={r.date+' · '+(r.merchant??'Unknown merchant')} value={money(r.amount,code)}/>)}
+      <Row key={page*5+n} label={r.date+' · '+displayMerchant(preview[localWords][page*5+n])} value={money(r.amount,code)}/>)}
     {page>0&&<Button secondary label="Previous entries" onPress={()=>go(page-1)}/>}
     {(page+1)*5<draft.transactions.length&&<Button secondary label="More entries" onPress={()=>go(page+1)}/>}
     <Title>Which account is this?</Title>
@@ -102,7 +103,7 @@ export function ImportFlow({close,done}:{close:()=>void;done:()=>void}){
     {current?.table&&<TableReview key={current.index} initial={current.table}
       browse={queue.length>1?table=>setQueue(old=>[...old.slice(1),{...current,table}]):undefined}
       next={preview=>setQueue(old=>[{index:current.index,preview},...old.slice(1)])}/>}
-    {current?.preview&&(account?<ImportCard initial={current.preview.draft} account={account} done={advance} discard={()=>advance('Skipped')}/>:
+    {current?.preview&&(account?<ImportCard hints={current.preview[localWords]} initial={current.preview.draft} account={account} done={advance} discard={()=>advance('Skipped')}/>:
       <ConfirmAccount preview={current.preview} accounts={query.data?.accounts??[]} next={setAccount}/>)}
     {current&&!account&&<Button label="Skip this file" secondary onPress={()=>advance('Skipped')}/>}
     {current&&<Button label="Discard remaining files" secondary onPress={()=>{setQueue([]);setAccount(undefined);}}/>}

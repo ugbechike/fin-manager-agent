@@ -6,7 +6,6 @@
  */
 import type { LogTransactionBodyCurrency } from './logTransactionBodyCurrency';
 import type { LogTransactionBodyCategory } from './logTransactionBodyCategory';
-import type { LogTransactionBodyMerchant } from './logTransactionBodyMerchant';
 import type { LogTransactionBodyKind } from './logTransactionBodyKind';
 
 export type LogTransactionBody = {
@@ -20,7 +19,8 @@ export type LogTransactionBody = {
   amount: number;
   currency: LogTransactionBodyCurrency;
   category: LogTransactionBodyCategory;
-  merchant?: LogTransactionBodyMerchant;
+  /** @pattern ^local:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ */
+  merchant?: string;
   kind: LogTransactionBodyKind;
   /**
    * @minimum 1

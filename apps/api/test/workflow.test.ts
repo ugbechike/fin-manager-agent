@@ -41,7 +41,7 @@ describe('authenticated review-to-plan workflow', () => {
   it('validates merchant and balance evidence atomically before writing',async()=>{
     const {row} = await seed();
     const statement = {from:'2026-11-01',to:'2026-11-30',periodSource:'statement',openingBalance:5000,closingBalance:0};
-    const item = {...row,merchant:'Netflix'};
+    const item = {...row,merchant:'local:11111111-1111-4111-8111-111111111111'};
     const body = {reviewed:true,transactions:[item],statement};
     const before = await repo.read();
     for (const invalid of [{rawPdf:'%PDF'},{statement:{...statement,accountNumber:'untrusted'}},
@@ -54,7 +54,7 @@ describe('authenticated review-to-plan workflow', () => {
     const saved = await repo.read();
     expect(saved.imports).toHaveLength(1);
     expect(saved.transactions).toHaveLength(1);
-    expect(saved.transactions[0].merchant).toBe('Netflix');
+    expect(saved.transactions[0].merchant).toBe(item.merchant);
     expect((await post('/imports',{...body,statement:{...statement,openingBalance:5001,closingBalance:1}})).status).toBe(400);
     expect(await repo.read()).toEqual(saved);
   });

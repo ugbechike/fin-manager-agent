@@ -1,17 +1,19 @@
-import { Merchant } from '@fin/api-contracts';
+// Symbol keys stay outside JSON, even if a batch preview is serialized.
+export const localWords=Symbol('local merchant words');
 
-const clean = (s: string) => s.toUpperCase().replace(/[^A-Z0-9+&]+/g, ' ').trim();
-const aliases = new Map<string, typeof Merchant._type>([
-  ...Merchant.options.map(value => [clean(value), value] as const),
-  ['AMZN MKTP','Amazon'], ['AMZN PRIME','Amazon Prime'], ['APPLE COM BILL','Apple'],
-  ['UBER TRIP','Uber'], ['UBER EATS','Uber Eats'], ['NETFLIX COM','Netflix'],
-  ['SPOTIFY AB','Spotify'], ['WAL MART','Walmart'], ['DISNEY PLUS','Disney+'],
-]);
-const prefixes = [...aliases.keys()].sort((a,b) => b.length - a.length);
-export function merchantName(value?: string) {
-  if (!value || /[\r\n]|^\s*[=+@-]/.test(value)) return;
-  const text = clean(value).replace(/^(?:(?:POS|VISA|DEBIT|PURCHASE|RECURRING|ONLINE|SQ|TST|PAYMENT) )+/, '');
-  const match = prefixes.find(key => text === key || text.startsWith(key + ' '));
-  // Emit a catalog literal only. No substring of the original is returned.
-  return match ? aliases.get(match) : undefined;
+// Read a bounded business prefix, never a directory lookup or a purpose prediction.
+export function merchantWords(value?:string):string[]{
+  if(!value||/[\r\n]|^\s*[=+@-]/.test(value))return [];
+  const text=value.slice(0,160).normalize('NFKC').toUpperCase()
+    .replace(/(?:\b[A-Z](?=\d)|\d|[#@]|\.COM\b|\.CA\b|_[FV]\b).*$/u,'')
+    .replace(/[^\p{L}&+'-]+/gu,' ').trim()
+    .replace(/^(?:(?:POS|VISA|DEBIT|PURCHASE|RECURRING|ONLINE|SQ|TST|PAYMENT)(?: |$))+/,'');
+  if(/\b(?:E-?TRANSFER|TRANSFER|INTERAC|PAYEE|PAYROLL|DEPOSIT|REMITTANCE|EFT|CHEQUE|IGNORE|INSTRUCTIONS|SYSTEM|PROMPT)\b/.test(text))return [];
+  const words:string[]=[];
+  for(const word of text.split(' ')){
+    if(words.length===6 || !word || word.length>20 || [...words,word].join(' ').length>64 ||
+      /^(REF|REFERENCE|AUTH|ACCT|ACCOUNT|CARD|NUMBER|TEL|PHONE|ORDER|ID|FOREIGN|FROM|TO|STREET|ROAD|AVE|AVENUE|PRIVATE|SECRET|UNKNOWN)$/.test(word))break;
+    words.push(word);
+  }
+  return words.some(w=>/\p{L}/u.test(w))?words:[];
 }

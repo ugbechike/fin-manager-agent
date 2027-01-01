@@ -1,8 +1,8 @@
 import { expect,it } from 'vitest';
 import {detectRecurring,historySignals,reconcile} from './index';
 import {transaction,rent} from './fixtures';
-const charge = {...transaction,merchant:'Netflix',category:'subscription'} as const;
-const other = {...charge,merchant:'Spotify'} as const;
+const charge = {...transaction,merchant:'local:11111111-1111-4111-8111-111111111111',category:'subscription'} as const;
+const other = {...charge,merchant:'local:22222222-2222-4222-8222-222222222222'} as const;
 it('distinguishes merchants regardless of ordering and reconciles a manual entry once',()=>{
   const {id,source,reconciled,...a} = charge;
   const b = {...a,merchant:other.merchant};
@@ -12,7 +12,7 @@ it('distinguishes merchants regardless of ordering and reconciles a manual entry
   const manual = reconcile([{...transaction,source:'manual'}],[a,b],'csv');
   expect(manual.reconciled).toBe(1);
   expect(manual.transactions).toHaveLength(2);
-  expect(manual.transactions[0]).toMatchObject({id,merchant:'Netflix',reconciled:true});
+  expect(manual.transactions[0]).toMatchObject({id,merchant:'local:11111111-1111-4111-8111-111111111111',reconciled:true});
 });
 it('reserves a matching unnamed entry even when a different business appears first',()=>{
   const {id,source,reconciled,...a} = charge;
@@ -34,7 +34,7 @@ it('detects recurring price changes and possible overlapping subscriptions',()=>
   const rows = [charge,other,{...charge,date,amount:-12000},{...other,date}];
   const result = detectRecurring(rows);
   expect(result).toHaveLength(2);
-  expect(result[0]).toMatchObject({merchant:'Netflix',previousAmount:10000,amount:12000,possibleOverlap:true,needsReview:true});
+  expect(result[0]).toMatchObject({merchant:'local:11111111-1111-4111-8111-111111111111',previousAmount:10000,amount:12000,possibleOverlap:true,needsReview:true});
   expect(historySignals(rows,[],[rent,rent],'2027-01-15')).toMatchObject({billsBeforePayday:2,
     monthly:[{month:'2026-12',spending:20000},{month:'2027-01',spending:22000}]});
 });

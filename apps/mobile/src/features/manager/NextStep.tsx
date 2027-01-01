@@ -10,6 +10,7 @@ import {accountForm,baselineForm,FormSpec,goalForm,incomeForm,obligationForm,rev
 import {editForm} from '../../shared/editForm';
 import {money,today} from '../../shared/format';
 import {useDashboard} from '../../shared/api';
+import {useMerchantBook} from '../money/useMerchantBook';
 import {PlanCard} from '../plan/PlanCard';
 import {usePlanActions} from '../plan/usePlanActions';
 import {GoalOutlook} from '../home/GoalOutlook';
@@ -18,6 +19,7 @@ function fill(spec:FormSpec,values:Record<string,string|undefined>,submit:string
   return {...spec,submit,fields:spec.fields.map(f=>({...f,initial:values[f.key]??f.initial}))};
 }
 export function NextStep({data,card,messages,attach}:{data:OverviewType;card?:Key;messages:string[];attach:()=>void}){
+  const names=useMerchantBook();
   const dashboard=useDashboard().data;
   const plan=usePlanActions();
   const [form,show]=useState<FormSpec>();
@@ -76,7 +78,7 @@ export function NextStep({data,card,messages,attach}:{data:OverviewType;card?:Ke
         <Button label="No more bills to add" secondary onPress={()=>{skip(true);close();}}/></>}
       {next==='review'&&<Card><Title>What should we protect?</Title>
         {data.recurring.slice(0,4).map((r,i)=><Button secondary key={i}
-          label={`${r.merchant??r.category} · ${money(r.amount,currency)} × ${r.count}`}
+          label={`${names.display(r.merchant)??r.category} · ${money(r.amount,currency)} × ${r.count}`}
           onPress={()=>open(fill(review,{category:r.category},'Confirm category preference'))}/>)}
         <Button label="Review a category" onPress={()=>open(review)}/>
         <Button secondary label="Continue discovery" onPress={()=>{finishReview(true);close();}}/></Card>}

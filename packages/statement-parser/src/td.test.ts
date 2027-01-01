@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {previewStatement} from './index';
+import {localWords,previewStatement} from './index';
 const read=(text:string)=>previewStatement('pdf',text);
 
 const bank=`TD Statement of Account
@@ -20,10 +20,11 @@ CLOSING BALANCE SEP29 1,785.00`;
 it.each(['AUG 31/26 - SEP 29/26','AUG31/26 SEP29/26','AUG 31/2026 – SEP 29/2026'])(
   'reads TD deposit columns and verifies page boundaries for %s',range=>{
   const data=read(bank.replace('AUG 31/26 - SEP 29/26',range));
+  expect(data[localWords][0]).toEqual(['NETFLIX']);
   expect(data.label).toBe('Chequing');
   expect(data.draft.statement).toMatchObject({from:'2026-08-31',to:'2026-09-29',openingBalance:150000,closingBalance:178500});
   expect(data.draft.transactions).toMatchObject([
-    {date:'2026-09-01',amount:-2000,merchant:'Netflix'},
+    {date:'2026-09-01',amount:-2000},
     {date:'2026-09-15',amount:30500},
   ]);
   expect(JSON.stringify(data)).not.toMatch(/Branch|Account No|PRIVATE|Payroll|TD EVERY/);
@@ -48,6 +49,7 @@ it.each(['Transaction Date Posting Date Activity Description Amount',
   'Transaction Posting\nDate Date Activity Description Amount'])(
   'recognizes TD card posting columns for %s',header=>{
     const data=read(card.replace('Transaction Date Posting Date Activity Description Amount',header));
+    expect(data[localWords][0]).toEqual(['SPOTIFY']);
     expect(data.label).toBe('Credit card');
     expect(data.draft.statement).toMatchObject({from:'2026-11-28',to:'2026-12-29',openingBalance:-20000,closingBalance:-12775});
     expect(data.draft.transactions.map(t=>[t.date,t.amount])).toEqual([['2026-12-01',-2775],['2026-12-03',10000]]);

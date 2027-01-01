@@ -11,6 +11,7 @@ vi.mock('expo-file-system', () => ({ Paths:{document:{uri:'file:///app/Documents
   text() { return mocks.read(); }
   delete() { mocks.remove(); }
 } }));
+import {localWords} from '@fin/statement-parser';
 import { groupBatch,pickStatements,readLocalCsv } from './readCsv';
 const account = {id:'11111111-1111-4111-8111-111111111111',label:'Savings',currency:'CAD',asOf:'2026-01-01',balance:0} as const;
 describe('local file import boundary', () => {
@@ -73,7 +74,7 @@ describe('local file import boundary', () => {
     const batch=await pickStatements('CAD',progress);
     expect(batch[0].preview?.draft.transactions).toHaveLength(1);
     expect(batch[1].preview?.label).toBe('Savings');
-    expect(batch[1].preview?.draft.transactions[0].merchant).toBe('Netflix');
+    expect(batch[1].preview?.[localWords][0]).toEqual(['NETFLIX']);
     expect(batch[2].error).toContain('CSV');
     expect(JSON.stringify(batch)).not.toMatch(/private|file:|two.pdf/i);
     expect(mocks.remove).toHaveBeenCalledTimes(3);

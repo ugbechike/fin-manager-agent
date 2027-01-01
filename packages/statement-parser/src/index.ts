@@ -5,7 +5,8 @@ export { validateStatement } from '@fin/financial-engine';
 import Decimal from 'decimal.js';
 import { z } from 'zod/v3';
 import { type StatementType, Currency, Id, TransactionInput, Category, TransactionKind } from '@fin/api-contracts';
-import { merchantName } from './merchant';
+export { localWords } from './merchant';
+import { merchantWords, localWords } from './merchant';
 import { extractMetadata } from './metadata';
 import { pdfRows } from './pdf';
 import { readCsv } from './csv';
@@ -20,7 +21,7 @@ export function decimalToMinor(value: string): number {
   if (!/^[+-]?\d{1,10}(\.\d{1,2})?$/.test(text)) throw new Error('Amounts must be plain decimals with at most two decimal places');
   return new Decimal(text).times(100).toNumber();
 }
-function extractCsv(csv: string, accountId: string, currency: ProfileCurrency) {
+function extractCsv(csv: string, accountId: string, currency: ProfileCurrency, hints?:string[][]) {
   Id.parse(accountId); Currency.parse(currency);
   if (csv.length > 1_000_000) throw new Error('CSV exceeds the local parsing limit');
   if (/[\0\uFFFD]/.test(csv)) throw new Error('Unsupported encoding');
@@ -39,11 +40,12 @@ function extractCsv(csv: string, accountId: string, currency: ProfileCurrency) {
       const amount = decimalToMinor(get('amount') ?? '');
       const direction = get('direction')?.toLowerCase();
       if (!amount || (direction && direction !== (amount < 0 ? 'debit' : 'credit'))) throw new Error('Invalid direction');
-      const merchant = merchantName(get('merchant') || get('merchant_name') || get('description'));
+      const description=get('merchant') || get('merchant_name') || get('description');
+      hints?.push(merchantWords(description));
       const category = Category.safeParse(get('category'));
       const kind = TransactionKind.safeParse(get('kind'));
       if (get('kind') && !kind.success) throw new Error('Unsupported transaction kind');
-      const values = {accountId, ...(merchant && {merchant}), date: get('date'), amount, currency,
+      const values = {accountId, date: get('date'), amount, currency,
         category: category.success ? category.data : 'other' as const,
         kind: kind.success ? kind.data : amount >= 0 ? 'income' as const : 'expense' as const};
       return TransactionInput.parse(values);
@@ -72,7 +74,8 @@ export function extractStatement(format: 'csv'|'pdf', content: string, accountId
   return source.extract(content, accountId, currency);
 }
 export function previewStatement(format:'pdf'|'csv',text:string,fallback:ProfileCurrency='CAD',period?:{from:string;to:string}){
-  const input=format==='pdf'?pdfRows(text,period):text;
+  const hints:string[][]=[];
+  const input=format==='pdf'?pdfRows(text,period,hints):text;
   const [header,...rows]=readCsv(input.replace(/^\uFEFF/,''));
   const keys=header.map(h=>h.trim().toLowerCase().replace(/[ -]+/g,'_'));
   function distinct(column:string){
@@ -84,9 +87,9 @@ export function previewStatement(format:'pdf'|'csv',text:string,fallback:Profile
   const label=type==='checking'?'Chequing' as const:
     (['Chequing','Savings','Credit card','Line of credit'] as const).find(t=>t.toLowerCase()===type);
   const currency=Currency.parse(distinct('currency')||fallback);
-  const draft=extractCsv(input,'00000000-0000-4000-8000-000000000000',currency);
+  const draft=extractCsv(input,'00000000-0000-4000-8000-000000000000',currency,format==='csv'?hints:undefined);
   validateStatement(draft.transactions,draft.statement);
-  return {draft,label,currency,explicitCurrency:!!distinct('currency')};
+  return {[localWords]:hints,draft,label,currency,explicitCurrency:!!distinct('currency')};
 }
 export function parseStatement(csv: string, accountId: string, currency: ProfileCurrency) {
   return csvSource.extract(csv, accountId, currency).transactions;
@@ -111,7 +114,7 @@ export function confirmTable(table:LocalTable):ReturnType<typeof previewStatemen
     if(!amount)throw new Error('Check the signed amount on row '+(i+1)+'.');
     previous=sum([previous,amount]);
     if(row.balance!==undefined&&row.balance!==previous)throw new Error('Check entries through row '+(i+1)+'. The balance differs.');
-    return TransactionInput.parse({date:row.date,amount,currency,merchant:row.merchant,category:'other',
+    return TransactionInput.parse({date:row.date,amount,currency,category:'other',
       kind:amount<0?'expense':'income',accountId:'00000000-0000-4000-8000-000000000000'});
   }));
   for(const total of table.totals){
@@ -124,5 +127,5 @@ export function confirmTable(table:LocalTable):ReturnType<typeof previewStatemen
   const statement=Statement.parse({from,to,periodSource:'statement',openingBalance:opening,closingBalance:closing,
     minimumPayment:table.minimum,interestCharges:table.interest});
   validateStatement(transactions,statement);
-  return {draft:{transactions,statement},currency,label:table.label,explicitCurrency:table.explicitCurrency};
+  return {[localWords]:rows.map(r=>r[localWords]??[]),draft:{transactions,statement},currency,label:table.label,explicitCurrency:table.explicitCurrency};
 }

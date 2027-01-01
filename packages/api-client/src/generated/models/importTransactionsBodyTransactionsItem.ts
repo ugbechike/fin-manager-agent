@@ -6,7 +6,6 @@
  */
 import type { ImportTransactionsBodyTransactionsItemCurrency } from './importTransactionsBodyTransactionsItemCurrency';
 import type { ImportTransactionsBodyTransactionsItemCategory } from './importTransactionsBodyTransactionsItemCategory';
-import type { ImportTransactionsBodyTransactionsItemMerchant } from './importTransactionsBodyTransactionsItemMerchant';
 import type { ImportTransactionsBodyTransactionsItemKind } from './importTransactionsBodyTransactionsItemKind';
 
 export type ImportTransactionsBodyTransactionsItem = {
@@ -20,7 +19,8 @@ export type ImportTransactionsBodyTransactionsItem = {
   amount: number;
   currency: ImportTransactionsBodyTransactionsItemCurrency;
   category: ImportTransactionsBodyTransactionsItemCategory;
-  merchant?: ImportTransactionsBodyTransactionsItemMerchant;
+  /** @pattern ^local:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ */
+  merchant?: string;
   kind: ImportTransactionsBodyTransactionsItemKind;
   /**
    * @minimum 1

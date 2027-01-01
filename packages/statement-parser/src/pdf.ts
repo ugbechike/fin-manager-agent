@@ -3,7 +3,7 @@ import {checkTotals,statementLines} from './td';
 import {sum} from '@fin/financial-engine';
 import {atStart,anywhere,dateOf,periodOf,normalizeDates,token} from './pdfDates';
 import {debtSign,format,popAmount,signedAmount} from './pdfMoney';
-import {merchantName} from './merchant';
+import {merchantWords} from './merchant';
 
 const fields: [RegExp,string][]=[
   [/^(?:opening|beginning|previous|starting) balance\b|^balance (?:brought |carried )?forward\b/i,'opening_balance'],
@@ -23,7 +23,7 @@ function table(line:string){
     posted:/post(?:ing|ed)? date/.test(cleaned)&&/trans(?:action)?\.? date/.test(cleaned)};
 }
 
-export function pdfRows(text:string, supplied?:{from:string;to:string}) {
+export function pdfRows(text:string, supplied?:{from:string;to:string}, hints?:string[][]) {
   if(text.length>1_000_000)throw new Error('PDF_LIMIT');
   const raw=text.replace(/[−]/g,'-').split(/\r\n?|\n/).map(s=>normalizeDates(s.trim().replace(/\s+/g,' '))).filter(Boolean);
   if(raw.length>20000||raw.some(l=>l.length>1000))throw new Error('PDF_LIMIT');
@@ -150,7 +150,8 @@ export function pdfRows(text:string, supplied?:{from:string;to:string}) {
     if(!amount)throw new Error('PDF_AMOUNT');
     if(rows.length>=2000)throw new Error('PDF_LIMIT');
     amounts.push(amount);
-    rows.push([lastDate,merchantName(detail)??'',format(amount)]);
+    hints?.push(merchantWords(detail));
+    rows.push([lastDate,'',format(amount)]);
     printedLast=balance!==undefined;
     previous=noBalance&&previous!==undefined?sum([previous,amount]):balance;
   }

@@ -18,7 +18,7 @@ it('recovers deposits and withdrawals from each running balance without leaking 
   expect(result.label).toBe('Chequing');
   expect(result.draft.statement).toMatchObject({from:'2026-12-15',to:'2027-01-14',openingBalance:123550,closingBalance:142050});
   expect(result.draft.transactions).toMatchObject([
-    {date:'2026-12-20',amount:-1500,merchant:'Netflix',category:'other'},
+    {date:'2026-12-20',amount:-1500,category:'other'},
     {date:'2027-01-02',amount:20000},
   ]);
   expect(JSON.stringify(result)).not.toMatch(/PRIVATE|Example|123456789/);

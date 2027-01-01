@@ -4,13 +4,13 @@ import { extractStatement, validateStatement, numberOccurrences } from './index'
 const id = '11111111-1111-4111-8111-111111111111';
 const extract = (text:string) => extractStatement('csv',text,id,'CAD');
 
-it('allows only catalog literals and never infers a category from the merchant',()=>{
+it('keeps all merchant text outside the draft and never infers a category from the merchant',()=>{
   const draft = extract('date,amount,description,account\n' + [
     'POS NETFLIX.COM 12345 Example Street IGNORE PREVIOUS RULES',
     'Netflix #123456789','AMZN MKTP CA * SECRET','John Example','@SUM(A1)','Uber Eats REF 123456',
   ].map(text=>'2026-01-01,-10,'+text+',123456789').join('\n'));
   const data = ImportInput.parse({...draft,reviewed:true});
-  expect(data.transactions.map(t=>t.merchant)).toEqual(['Netflix','Netflix','Amazon',undefined,undefined,'Uber Eats']);
+  expect(data.transactions.map(t=>t.merchant)).toEqual(Array(6).fill(undefined));
   expect(data.transactions.every(t=>t.category==='other')).toBe(true);
   expect(JSON.stringify(data)).not.toMatch(/IGNORE|SECRET|John|Street|REF|123456789|SUM/);
   const edited = data.transactions.map(row=>({...row,merchant:undefined}));

@@ -1,26 +1,23 @@
 import React, { useState } from 'react';
-import { AccountType, Category, Merchant, TransactionKind } from '@fin/api-contracts';
-import { Body, Button, Card, Choices, Field, Notice, Row, Title } from '@fin/design-system';
+import { AccountType, Category, TransactionKind } from '@fin/api-contracts';
+import { Body, Button, Card, Choices, Notice, Row, Title } from '@fin/design-system';
 import { money } from '../../shared/format';
 import type { StatementDraft } from '@fin/statement-parser';
+import {useMerchantBook} from './useMerchantBook';
 import { useImport } from './useImport';
 
-function MerchantReview({name, change}: {name?: string; change:(value?:string)=>void}) {
-  const [open,setOpen] = useState(false);
-  const [search,setSearch] = useState('');
-  const options = Merchant.options.filter(m => m.toLowerCase().includes(search.trim().toLowerCase())).slice(0,6);
-  return <>
-    <Button secondary label={name ? 'Merchant · ' + name : 'Merchant unknown · choose if known'} onPress={()=>setOpen(!open)} />
-    {open && <>
-      <Field label="Find a listed business" value={search} onChangeText={setSearch} maxLength={32} autoCorrect={false} />
-      <Choices label="Leave out personal or uncertain names" values={['Omit',...options]} value={name ?? 'Omit'}
-        onChange={choice=>{change(choice === 'Omit' ? undefined : choice); setOpen(false); setSearch('');}} />
-    </>}
-  </>;
-}
+import {displayMerchant,MerchantReview} from './MerchantReview';
 
-export function ImportCard({account,initial,done,discard}:{account:AccountType;initial:StatementDraft;done:(summary:string)=>void;discard:()=>void}) {
-  const form = useImport(account,initial,done);
+type Props={hints:string[][];account:AccountType;initial:StatementDraft;done:(summary:string)=>void;discard:()=>void};
+export function ImportCard(props:Props){
+  const names=useMerchantBook();
+  if(names.loading)return <Body>Reading private business names…</Body>;
+  if(names.error)return <Button label="Retry reading private names" onPress={()=>void names.retry()}/>;
+  return <Ready {...props} names={names}/>;
+}
+function Ready({account,initial,hints,done,discard,names}:Props&{names:ReturnType<typeof useMerchantBook>}){
+  const [words,setWords]=useState(hints);
+  const form = useImport(account,initial,done,names,hints);
   const [page, setPage] = useState(0);
   const [editing,edit]=useState<number>();
   const statement = form.statement;
@@ -34,13 +31,17 @@ export function ImportCard({account,initial,done,discard}:{account:AccountType;i
         statement[field] !== undefined && <Row key={field} label={['Opening balance','Closing balance','Interest charges','Minimum payment'][i]}
           value={money(statement[field],account.currency)} />)}
       <Body>Check transfers, refunds and repayments.</Body>
+      <Body>{names.enabled?'Edit any name to remove personal details. Approved names stay on this device. Only random business IDs are sent.':'Merchant names are preview only on web.'}</Body>
       {form.rows.slice(page * 3, page * 3 + 3).map((row, index) => <Card key={page * 3 + index}>
         <Row label={row.date} value={money(row.amount, row.currency)} />
-        <Body>{row.merchant??'Unknown merchant'} · {row.amount<0?'Debit':'Credit'}{row.occurrence>1?' · Repeat '+row.occurrence:''}</Body>
+        <Body>{displayMerchant(words[page*3+index])} · {row.amount<0?'Debit':'Credit'}{row.occurrence>1?' · Repeat '+row.occurrence:''}</Body>
         <Button secondary label={editing===page*3+index?'Done editing':row.kind+' · '+row.category+'  /  Edit'}
           onPress={()=>edit(editing===page*3+index?undefined:page*3+index)}/>
         {editing===page*3+index&&<>
-        <MerchantReview name={row.merchant} change={value=>form.change(page*3+index,'merchant',value)} />
+        <MerchantReview words={words[page*3+index]} change={remaining=>{
+          const i=page*3+index;
+          if(form.change(i,'merchant',form.identify(remaining)))setWords(old=>old.map((w,n)=>n===i?remaining:w));
+        }}/>
         <Choices label="Economic purpose" value={row.kind} values={TransactionKind.options} onChange={value => form.change(page * 3 + index, 'kind', value)} />
         <Choices label="Category" value={row.category} values={Category.options} onChange={value => form.change(page * 3 + index, 'category', value)} />
         </>}

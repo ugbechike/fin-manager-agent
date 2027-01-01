@@ -31,7 +31,7 @@ it('shows conflicting balances and bad totals for review without allowing invali
   expect(table.rows).toHaveLength(3);
   expect(()=>confirmTable(table)).toThrow('printed totals');
 });
-it('keeps valid rows on both sides of a broken card date and retains only catalog merchants',()=>{
+it('keeps valid rows on both sides of a broken card date and isolates local merchant hints',()=>{
   const table=readTable(`Statement date: February 28, 2026
 Previous Statement: January 31, 2026
 Statement Period: FEB 01/26 - FEB 28/26

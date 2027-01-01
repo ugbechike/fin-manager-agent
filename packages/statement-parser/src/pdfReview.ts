@@ -1,13 +1,14 @@
-import type {AccountType,TransactionType} from '@fin/api-contracts';
+import type {AccountType} from '@fin/api-contracts';
 import {sum} from '@fin/financial-engine';
 import {atStart,dateOf,normalizeDates,periodOf,token} from './pdfDates';
 import {debtSign,format,popAmount,signedAmount} from './pdfMoney';
 import {statementLines} from './td';
-import {merchantName} from './merchant';
+import {merchantWords,localWords} from './merchant';
 
 export type Candidate={
+  [localWords]?:string[];
   hint:string; date:string; amount:string; unsigned?:number;
-  merchant?:TransactionType['merchant']; balance?:number;
+  balance?:number;
 };
 export type LocalTable={
   rows:Candidate[]; from:string; to:string;
@@ -123,7 +124,7 @@ export function readTable(text:string,currency:LocalTable['currency']):LocalTabl
     }else previous=undefined;
     if(balance!==undefined)previous=balance;
     if(table.rows.length>=2000)throw new Error('PDF_LIMIT');
-    table.rows.push({hint,date:resolveDate(hint,table.from,table.to),merchant:merchantName(description),
+    table.rows.push({[localWords]:merchantWords(description),hint,date:resolveDate(hint,table.from,table.to),
       amount,unsigned:amount?undefined:value?Math.abs(value.minor):undefined,balance});
   }
   if(!table.rows.length)throw new Error('PDF_LAYOUT');
