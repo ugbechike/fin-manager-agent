@@ -26,6 +26,12 @@ Date Description Amount
 2026-11-25 Netflix -10.00
 ```
 
+### TD statement layouts
+
+The parser recognizes Statement of Account tables with Description, Withdrawals, Deposits, Date and Balance, including a statement range such as `AUG 31/26 - SEP 29/26`. Two-digit years are interpreted as 20YY. Each row needs a running balance. When a separate closing balance is absent, the last running balance is accepted only with an explicit period and matching withdrawal and deposit totals. Page carryovers must agree. Branch and account numbers are excluded from the review draft.
+
+For credit cards, the Transaction Date, Posting Date, Activity Description and Amount layout uses the posting date for the statement period. With previous and new balances owed, purchases increase debt and payments reduce it. Check the transaction purpose before approval. This coverage was tested using synthetic layouts, not original bank statements.
+
 ## CSV format
 
 Choose a UTF-8 CSV up to 1 MB and 2,000 transactions. Pasted input is limited to one million characters. Quoted commas, CRLF and escaped quotes work. Include one header row and use one account and currency per file.

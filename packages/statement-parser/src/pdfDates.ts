@@ -2,11 +2,12 @@ import { Day } from '@fin/api-contracts';
 
 const months = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
 const name = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?';
-const named = '(?:'+name+'[ -]?\\d{1,2}|\\d{1,2}[ -]?'+name+')(?:,? [12]\\d{3}\\b)?';
+const named = '(?:'+name+'[ -]?\\d{1,2}|\\d{1,2}[ -]?'+name+')(?:/(?:\\d{4}|\\d{2})\\b|,? [12]\\d{3}\\b)?(?!/)';
 const numeric = '\\d{1,2}/\\d{1,2}(?:/\\d{4})?';
 export const token = '(?:\\d{4}[-/]\\d{2}[-/]\\d{2}|'+named+'|'+numeric+')';
 export const atStart = new RegExp('^('+token+')\\s+', 'i');
 export const anywhere = new RegExp('\\b'+token+'\\b','i');
+const pair = new RegExp('(?:^|\\s)('+named+') +('+named+')$','i');
 const range = new RegExp('\\b('+token+')\\s*(?:to|through|until|[-–—])\\s*('+token+')\\b','i');
 
 type Period = {from:string;to:string};
@@ -20,7 +21,8 @@ function parts(input:string) {
   // Without a declared convention, 03/04 is ambiguous.
   if (!month && m<=12 && day<=12 && m!==day) throw new Error('PDF_DATE');
   if (!month && m>12) [m,day]=[day,m];
-  const year = digits.find(s=>s.length===4);
+  const shortYear=month&&raw.match(/\/(\d{2})$/)?.[1];
+  const year = shortYear ? '20'+shortYear : digits.find(s=>s.length===4);
   const pad=(n:number)=>String(n).padStart(2,'0');
   return (year?year+'-':'')+pad(m)+'-'+pad(day);
 }
@@ -30,8 +32,12 @@ export function periodOf(lines:string[]):Period|undefined {
     if ((from&&from!==start)||(to&&to!==end)) throw new Error('PDF_DATE');
     from=start; to=end;
   }
+  let fromTo=false;
   for(const line of lines){
-    const match=line.match(range);
+    if(/\bstatement (?:from|period)\b/i.test(line))fromTo=true;
+    const adjacent=fromTo?line.match(pair):null;
+    const match=line.match(range)??(adjacent&&adjacent.slice(1).every(d=>/(?:\/\d{2}|[ /]\d{4})$/.test(d))?adjacent:null);
+    if(match)fromTo=false;
     if(match){
       let start=parts(match[1]),end=parts(match[2]);
       if(end.length===10&&start.length===5){
@@ -51,7 +57,10 @@ export function periodOf(lines:string[]):Period|undefined {
 
 export function dateOf(input:string, period?:Period) {
   const value=parts(input);
-  if(value.length===10&&Day.safeParse(value).success)return value;
+  if(value.length===10){
+    if(!Day.safeParse(value).success||(period&&(value<period.from||value>period.to)))throw new Error('PDF_DATE');
+    return value;
+  }
   if(!period)throw new Error('PDF_DATE');
   const options=[...new Set([period.from.slice(0,4),period.to.slice(0,4)])]
     .map(year=>year+'-'+value)

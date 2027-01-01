@@ -1,0 +1,66 @@
+import {it,expect} from 'vitest';
+import {previewStatement} from './index';
+const read=(text:string)=>previewStatement('pdf',text);
+
+const bank=`TD Statement of Account
+Branch No. Account No.
+00000 000000000
+Account Type Statement From To
+TD EVERY DAY CHEQUING ACCOUNT AUG 31/26 - SEP 29/26
+Description Withdrawals Deposits Date Balance
+BALANCE FORWARD AUG31 1,500.00
+NETFLIX REF PRIVATE 20.00 SEP 1 1,480.00
+Page 2 of 2
+Description Withdrawals Deposits Date Balance
+BALANCE FORWARD SEP01 1,480.00
+Payroll 305.00 SEP15 1,785.00
+TOTALS 20.00 305.00
+CLOSING BALANCE SEP29 1,785.00`;
+
+it.each(['AUG 31/26 - SEP 29/26','AUG31/26 SEP29/26','AUG 31/2026 – SEP 29/2026'])(
+  'reads TD deposit columns and verifies page boundaries for %s',range=>{
+  const data=read(bank.replace('AUG 31/26 - SEP 29/26',range));
+  expect(data.label).toBe('Chequing');
+  expect(data.draft.statement).toMatchObject({from:'2026-08-31',to:'2026-09-29',openingBalance:150000,closingBalance:178500});
+  expect(data.draft.transactions).toMatchObject([
+    {date:'2026-09-01',amount:-2000,merchant:'Netflix'},
+    {date:'2026-09-15',amount:30500},
+  ]);
+  expect(JSON.stringify(data)).not.toMatch(/Branch|Account No|PRIVATE|Payroll|TD EVERY/);
+});
+it('uses the final verified running balance when TD prints totals instead of a closing row',()=>{
+  const noClosing=bank.split('CLOSING BALANCE')[0];
+  expect(read(noClosing).draft.statement.closingBalance).toBe(178500);
+  expect(()=>read(noClosing.replace('TOTALS 20.00','TOTALS 10.00'))).toThrow('PDF_MISMATCH');
+  expect(()=>read(noClosing.split('TOTALS')[0])).toThrow('PDF_BALANCES');
+});
+const card=`Statement Date: December 29, 2026
+Previous Statement: November 27, 2026
+Statement Period: November 28, 2026 - December 29, 2026
+Previous Statement Balance $200.00
+New Balance $127.75
+Transaction Date Posting Date Activity Description Amount
+NOV 27 DEC 1 Spotify $27.75
+DEC 2 DEC 3 Payment received -$100.00`;
+
+it.each(['Transaction Date Posting Date Activity Description Amount',
+  'TRANSACTION POSTING ACTIVITY DESCRIPTION AMOUNT ($)\nDATE DATE',
+  'Transaction Posting\nDate Date Activity Description Amount'])(
+  'recognizes TD card posting columns for %s',header=>{
+    const data=read(card.replace('Transaction Date Posting Date Activity Description Amount',header));
+    expect(data.label).toBe('Credit card');
+    expect(data.draft.statement).toMatchObject({from:'2026-11-28',to:'2026-12-29',openingBalance:-20000,closingBalance:-12775});
+    expect(data.draft.transactions.map(t=>[t.date,t.amount])).toEqual([['2026-12-01',-2775],['2026-12-03',10000]]);
+  });
+it('resolves December and January using the short-year range',()=>{
+  const data=read(card.replace('November 28, 2026 - December 29, 2026','DEC 1/26 - JAN 3/27')
+    .replace('DEC 2 DEC 3','DEC 31 JAN 3').replace('December 29, 2026','January 3, 2027'));
+  expect(data.draft.transactions[1].date).toBe('2027-01-03');
+});
+it.each([
+  [bank.replace('SEP01 1,480.00','SEP01 1,481.00'),'PDF_MISMATCH'],
+  [bank.replace('SEP15','OCT15'),'PDF_DATE'],
+  [bank.replace('SEP 29/26','SEP 31/26'),'PDF_DATE'],
+  [card.replace('NOV 27 DEC 1','NOV 27'),'PDF_DATE'],
+  [card.replace('DEC 2 DEC 3','DEC 2 DEC 30'),'PDF_DATE'],
+])('rejects TD date or balance conflicts %#',(body,error)=>expect(()=>read(body)).toThrow(error));
