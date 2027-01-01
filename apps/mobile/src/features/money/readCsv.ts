@@ -30,9 +30,10 @@ async function consume(asset:Asset,currency:AccountType['currency'],skip:boolean
     const file=web??native!;
     const pdf=/\.pdf$/i.test(asset.name);
     const limit=pdf?8_000_000:1_000_000;
+    if(pdf&&(file.size>limit||(asset.size??0)>limit))throw new Error('PDF_LIMIT');
     if(!/\.(csv|pdf)$/i.test(asset.name)||!file.size||file.size>limit||(asset.size??0)>limit)throw new Error('Unsupported document');
     if(pdf){
-      if(!owned)throw new Error('Unsupported document');
+      if(!owned)throw new Error('PDF_PLATFORM');
       const reader=requireOptionalNativeModule<{extract:(uri:string)=>Promise<string>}>('StillPDF');
       if(!reader)throw new Error('Unsupported document');
       return previewStatement('pdf',await reader.extract(asset.uri),currency);
@@ -52,6 +53,24 @@ export async function readLocalCsv(account: AccountType) {
   const result=await consume(selection.assets[0],account.currency,false);
   return result?.draft ?? null;
 }
+const messages=new Map([
+  ['PDF_PASSWORD','Password not accepted. Check the PDF password from your bank and select the file again.'],
+  ['PDF_CANCELLED','Unlock cancelled. Select this file again to retry.'],
+  ['PDF_IMAGE','A page has no readable text. Choose a digital statement or export CSV.'],
+  ['PDF_RESTRICTED','This document does not allow copying text. Request an accessible copy or export CSV.'],
+  ['PDF_INVALID','Unable to open this PDF. Download it again from your bank.'],
+  ['PDF_LIMIT','Use a smaller statement (up to 8 MB, 40 pages and 2,000 entries).'],
+  ['PDF_PLATFORM','PDF import requires the Still iOS app. You can also choose CSV.'],
+  ['PDF_DATE','Dates are unclear. Select the full statement with its date range or export CSV.'],
+  ['PDF_BALANCES','Could not find both starting and ending balances. Try the full statement or CSV.'],
+  ['PDF_COLUMNS','Could not tell deposits from withdrawals. Try a CSV with signed amounts.'],
+  ['PDF_CONFLICT','Conflicting details. Select one account and one statement period at a time.'],
+  ['PDF_MISMATCH','The transactions do not match the balances. Check the full statement or export CSV.'],
+]);
+function pdfProblem(error:unknown){
+  const code=(error as {code?:string})?.code??(error instanceof Error?error.message:'');
+  return messages.get(code)??'Still could not read this transaction layout. Try a CSV export from your bank.';
+}
 export async function pickStatements(currency:AccountType['currency'],progress:(n:number,total:number)=>void){
   const selection=await DocumentPicker.getDocumentAsync({multiple:true,base64:false,copyToCacheDirectory:false,
     type:['text/csv','text/plain','application/vnd.ms-excel','application/pdf']});
@@ -63,9 +82,9 @@ export async function pickStatements(currency:AccountType['currency'],progress:(
       progress(index+1,total);
       const preview=await consume(asset,currency,total>10);
       if(preview)results.push({index,preview});
-    }catch{
+    }catch(error){
       const pdf=/\.pdf$/i.test(asset.name);
-      results.push({index,error:pdf?'Use a text PDF with dated rows and both balances, or export CSV. Scans and locked PDFs cannot be read.':
+      results.push({index,error:pdf?pdfProblem(error):
         'Choose a CSV under 1 MB with date and signed amount columns. Use one account per file.'});
     }
   }

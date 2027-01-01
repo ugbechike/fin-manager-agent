@@ -79,6 +79,25 @@ describe('local file import boundary', () => {
     expect(mocks.remove).toHaveBeenCalledTimes(3);
     expect(progress).toHaveBeenLastCalledWith(3,3);
   });
+  it.each([
+    ['PDF_CANCELLED','cancelled'],['PDF_PASSWORD','Password not accepted'],
+    ['PDF_IMAGE','readable text'],['PDF_RESTRICTED','copying text'],
+    ['PDF_MISMATCH','do not match'],['PDF_LAYOUT','layout'],
+  ])('cleans up %s without reporting native details or stopping the batch',async(code,label)=>{
+    const fetch=vi.spyOn(globalThis,'fetch');
+    try{
+      mocks.pick.mockResolvedValueOnce({canceled:false,assets:['first.pdf','second.csv'].map(name=>({name,uri:'file:///app/tmp/'+name}))});
+      const extract=vi.fn().mockRejectedValueOnce(Object.assign(new Error('PRIVATE'),{code}));
+      mocks.pdf.mockReturnValue({extract});
+      const batch=await pickStatements('CAD',vi.fn());
+      expect(batch[0].error).toContain(label);
+      expect(batch[1].preview?.draft.transactions).toHaveLength(1);
+      expect(mocks.remove).toHaveBeenCalledTimes(2);
+      expect(JSON.stringify(batch)).not.toMatch(/PRIVATE|first.pdf|file:/);
+      expect(extract.mock.calls[0]).toEqual(['file:///app/tmp/first.pdf']);
+      expect(fetch).not.toHaveBeenCalled();
+    }finally{fetch.mockRestore();}
+  });
   it('cancellation does not read or delete a file', async () => {
     mocks.pick.mockResolvedValueOnce({ canceled: true });
     expect(await readLocalCsv(account)).toBeNull();

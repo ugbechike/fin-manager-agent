@@ -4,7 +4,18 @@ Manual entries can supply the entire history. Choose up to ten statements from w
 
 ## Text PDFs on iOS
 
-PDFKit extracts text locally, up to 8 MB, 40 pages and one million characters. Use an unencrypted text document with an opening balance, closing balance and a Date Description Amount or Date Merchant Amount table. Each row needs an ISO date and a signed decimal amount with two fractional digits. Balances must reconcile. Scans, locked files, unrecognized layouts and unsupported platforms require a local CSV export.
+PDFKit extracts text locally, up to 8 MB, 40 pages and one million characters. Select the original digital statement. If PDFKit requires a password, Still prompts in a secure native field. Enter the document password provided by your bank or skip the file. After three unsuccessful attempts, select it again. No unlocked copy is created.
+
+Supported tables include dates with signed amounts, deposits and withdrawals with a running balance on each row, and card statements showing transaction and posting dates with previous and new amounts owed. Yearless month names require a statement period. Use one account per statement. Still checks the opening and closing balances and rejects ambiguous dates, missing columns and inconsistent amounts. Check the direction and purpose of every entry, especially repayments and refunds. Image-only scans, extraction restrictions and unrecognized layouts need a CSV export.
+
+```text
+December 15, 2026 to January 14, 2027
+Opening balance $1,235.50
+Date Description Withdrawals Deposits Balance
+Dec 20 Netflix 15.00 1,220.50
+Jan 02 Pay 200.00 1,420.50
+Closing balance $1,420.50
+```
 
 ```text
 Account type Chequing

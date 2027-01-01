@@ -1,27 +1,93 @@
 import ExpoModulesCore
 import PDFKit
+import UIKit
 
 public class StillPDFModule: Module {
   public func definition() -> ModuleDefinition {
     Name("StillPDF")
-    AsyncFunction("extract") { (uri: String) throws -> String in
-      guard let url = URL(string: uri), url.isFileURL else { throw ExtractionError.invalid }
+    AsyncFunction("extract") { (uri: String, promise: Promise) in
+      guard let url = URL(string: uri), url.isFileURL else {
+        return promise.reject("PDF_INVALID", "Invalid file")
+      }
       let path = url.resolvingSymlinksInPath().standardizedFileURL.path
       let root = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath().path
       guard path.hasPrefix(root + "/tmp/") || path.hasPrefix(root + "/Documents/Inbox/"),
             let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
-            size > 0, size <= 8_000_000, let document = PDFDocument(url: url),
-            !document.isEncrypted, (1...40).contains(document.pageCount) else { throw ExtractionError.invalid }
-      var text = ""
-      for index in 0..<document.pageCount {
-        guard let page = document.page(at: index)?.string,
-              !page.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              text.utf8.count + page.utf8.count < 1_000_000 else { throw ExtractionError.invalid }
-        text += page + "\n"
+            size > 0, size <= 8_000_000, let document = PDFDocument(url: url) else {
+        return promise.reject("PDF_INVALID", "Invalid file")
       }
-      return text
+      self.read(document, promise, attempts: 0)
     }
   }
-}
 
-private enum ExtractionError: Error { case invalid }
+  private func read(_ document: PDFDocument, _ promise: Promise, attempts: Int) {
+    if document.isLocked {
+      guard attempts < 3 else { return promise.reject("PDF_PASSWORD", "Password not accepted") }
+      // Let the Files picker or previous alert finish dismissing.
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        guard let parent = self.appContext?.utilities?.currentViewController(),
+              parent.view.window != nil, !parent.isBeingDismissed, parent.presentedViewController == nil else {
+          return promise.reject("PDF_CANCELLED", "Cancelled")
+        }
+        let alert = UIAlertController(title: attempts == 0 ? "Unlock statement" : "Incorrect password",
+          message: "Enter the PDF password. It stays on this iPhone and is never saved.", preferredStyle: .alert)
+        alert.addTextField { field in
+          field.placeholder = "PDF password"
+          field.isSecureTextEntry = true
+          field.autocorrectionType = .no
+          field.autocapitalizationType = .none
+        }
+        alert.addAction(UIAlertAction(title: "Skip file", style: .cancel) { [weak alert] _ in
+          alert?.textFields?.first?.text = nil
+          promise.reject("PDF_CANCELLED", "Cancelled")
+        })
+        alert.addAction(UIAlertAction(title: "Unlock", style: .default) { [weak alert] _ in
+          let password = alert?.textFields?.first?.text ?? ""
+          alert?.textFields?.first?.text = nil
+          DispatchQueue.global(qos: .userInitiated).async {
+            _ = document.unlock(withPassword: password)
+            self.read(document, promise, attempts: attempts + 1)
+          }
+        })
+        parent.present(alert, animated: true)
+      }
+      return
+    }
+    guard document.allowsCopying else { return promise.reject("PDF_RESTRICTED", "Copying disabled") }
+    guard (1...40).contains(document.pageCount) else { return promise.reject("PDF_LIMIT", "Page limit") }
+    var text = ""
+    for index in 0..<document.pageCount {
+      guard let page = document.page(at: index), let raw = page.string,
+            !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        return promise.reject("PDF_IMAGE", "Missing text layer")
+      }
+      guard text.utf8.count + raw.utf8.count < 1_000_000 else {
+        return promise.reject("PDF_LIMIT", "Text limit")
+      }
+      text += Self.lines(page, raw) + "\n"
+    }
+    guard text.utf8.count <= 1_000_000 else { return promise.reject("PDF_LIMIT", "Text limit") }
+    promise.resolve(text)
+  }
+
+  // Banks often draw each column separately. Reassemble text on the same baseline.
+  private static func lines(_ page: PDFPage, _ raw: String) -> String {
+    guard page.rotation == 0, let selection = page.selection(for: page.bounds(for: .mediaBox)) else { return raw }
+    let pieces = selection.selectionsByLine()
+    guard pieces.count <= 4000 else { return raw }
+    let cells = pieces.compactMap { piece -> (CGRect, String)? in
+      guard let value = piece.string?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+      return (piece.bounds(for: page), value)
+    }.sorted { $0.0.midY > $1.0.midY }
+    var rows: [[(CGRect, String)]] = []
+    for cell in cells {
+      if let first = rows.last?.first, abs(first.0.midY - cell.0.midY) < min(3, first.0.height * 0.35) {
+        rows[rows.count - 1].append(cell)
+      } else { rows.append([cell]) }
+    }
+    let result = rows.map { $0.sorted { $0.0.minX < $1.0.minX }.map { $0.1 }.joined(separator: " ") }
+      .joined(separator: "\n")
+    // Reject incomplete selections (e.g. clipped table content).
+    return result.filter({ !$0.isWhitespace }).count == raw.filter({ !$0.isWhitespace }).count ? result : raw
+  }
+}

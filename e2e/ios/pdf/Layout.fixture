@@ -1,0 +1,21 @@
+import React from 'react';
+import {View,Text,Button} from 'react-native';
+import {File,Paths} from 'expo-file-system';
+import {requireNativeModule} from 'expo';
+import {previewStatement} from '@fin/statement-parser';
+export default function Root(){
+ const [message,show]=React.useState('Ready');
+ async function check(name){
+ if(!/\/Documents\/?$/.test(Paths.document.uri))return show('Test container unavailable');
+ const file=new File(Paths.document.uri.replace(/Documents\/?$/,'tmp/')+name+'.pdf');
+ try{
+ const raw=await requireNativeModule('StillPDF').extract(file.uri);
+ const data=previewStatement('pdf',raw);
+ const rows=data.draft.transactions;
+ show(name+(rows.length===2&&rows[0].amount===-1500&&rows[1].amount===20000?' passed':' failed'))
+ }catch(e){show(name+' '+(e.code==='PDF_CANCELLED'?'PDF_CANCELLED':'failed'))}
+ finally {if(file.exists)file.delete()}
+ }
+ return <View style={{flex:1,justifyContent:'center',backgroundColor:'white'}}><Text>{message}</Text>
+ {['open','protected','cancel'].map(name=><Button key={name} title={name} onPress={()=>check(name)}/>)}</View>
+}

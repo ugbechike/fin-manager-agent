@@ -4,7 +4,7 @@
 
 - Managed asymmetric JWT validation with issuer, audience, expiry, role and exact subject allowlist. Every financial route requires authentication.
 - HTTPS required in production behind one trusted Railway proxy. JSON request size limit, strict schemas and an IP rate limit are applied. No sensitive request logger or AI tracing is configured.
-- Local bounded CSV and iOS text PDF extraction; imported free-form text and identifiers are discarded. Explicit normalized-data review precedes transmission. No raw-PDF or statement-upload endpoint exists.
+- Local bounded CSV and iOS text PDF extraction; imported free-form text and identifiers are discarded. Explicit normalized-data review precedes transmission. No raw-PDF or statement-upload endpoint exists. Locked iOS imports use PDFKit with a native secure field, up to three attempts per selection. The password stays in native memory and is never sent to JavaScript, storage, logs or the network. Unlocking creates no decrypted file. Copy restrictions are respected. Cancellation skips the file and triggers the same picker cleanup as failure.
 - Conversation inputs include a conservative accidental-paste guard; this cannot detect every form of personal information. Raw chat never reaches the model: only intent enums and selected verified context do.
 - AES-256-GCM encryption with random nonces, versioned keys and user/record-bound associated data. Keys live outside PostgreSQL. Authentication tags are verified by the standard Node crypto implementation.
 - Immutable verified baseline and approved plan content; stale proposal checks; explicit memory confirmation and plan approval. Approval is advice, not a payment or claimed bank reserve.

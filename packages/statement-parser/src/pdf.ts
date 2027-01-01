@@ -1,28 +1,122 @@
-// Strict text-layer grammar. Never guess a column layout or ignore an ambiguous amount.
+import {sum} from '@fin/financial-engine';
+import {atStart,anywhere,dateOf,periodOf,token} from './pdfDates';
+import {debtSign,format,popAmount,signedAmount} from './pdfMoney';
+import {merchantName} from './merchant';
+
+const fields: [RegExp,string][]=[
+  [/^(?:opening|beginning|previous|starting) balance\b|^balance (?:brought |carried )?forward\b/i,'opening_balance'],
+  [/^(?:closing|ending|new|final) balance\b/i,'closing_balance'],
+  [/^minimum payment(?: due)?\b/i,'minimum_payment'],
+  [/^interest charges\b/i,'interest_charges'],
+];
+const dateLast=new RegExp('^(.+) ('+token+')$','i');
+const summary=/^(?:total(?:s|\b)|credit limit|available credit|payments and credits|purchases and debits|cash advances|fees|payment due date|amount due|account summary|page \d+|continued\b)/i;
+
+function table(line:string){
+  const cleaned=line.toLowerCase().replace(/\(\$?\)|[$:]/g,'').replace(/\s+/g,' ').trim();
+  if(!/\bdate\b/.test(cleaned)||!/(description|transactions?|details|activity|merchant|particulars)/.test(cleaned))return;
+  const split=/(withdrawal|debit|money out)/.test(cleaned)&&/(deposit|credit|money in)/.test(cleaned);
+  if(!split&&!/\bamount\b/.test(cleaned))return;
+  return {split,running:/\bbalance\b/.test(cleaned),last:!cleaned.startsWith('date')&&/date balance$/.test(cleaned),
+    posted:/post(?:ing|ed)? date/.test(cleaned)&&/trans(?:action)?\.? date/.test(cleaned)};
+}
+
 export function pdfRows(text:string) {
-  if (text.length>1_000_000) throw new Error('PDF too large');
-  const metadata = new Map<string,string>();
-  const rows:string[][]=[];
-  let header=false;
-  for (const raw of text.split(/\r\n?|\n/)) {
-    const line=raw.trim().replace(/\s+/g,' ');
-    if(line.length>1000||rows.length>2000)throw new Error('PDF limits exceeded');
-    if(!line || /^Page \d+( of \d+)?$/i.test(line))continue;
-    if(/^date (description|merchant) amount$/i.test(line)){header=true;continue;}
-    const field=line.match(/^(opening balance|closing balance|minimum payment|interest charges|account type|currency|period start|period end):? (.+)$/i);
-    if(field){
-      if(field[2].length>40)throw new Error('Invalid statement value');
-      const key=field[1].toLowerCase().replace(' ','_');
-      if(metadata.has(key)&&metadata.get(key)!==field[2])throw new Error('Conflicting values');
-      metadata.set(key,field[2]);continue;
-    }
-    const row=line.match(/^(\d{4}-\d{2}-\d{2}) (.+) ([+-]?\d{1,10}\.\d\d)$/);
-    if(header && row && !/\d\.\d\d\b/.test(row[2]))rows.push(row.slice(1));
-    else if(header || /\d[.,]\d\d\b|\d{4}-\d\d-\d\d/.test(line))throw new Error('Unknown PDF layout');
+  if(text.length>1_000_000)throw new Error('PDF_LIMIT');
+  const lines=text.replace(/[−]/g,'-').split(/\r\n?|\n/).map(s=>s.trim().replace(/\s+/g,' ')).filter(Boolean);
+  if(lines.length>20000||lines.some(l=>l.length>1000))throw new Error('PDF_LIMIT');
+  const period=periodOf(lines);
+  const metadata=new Map<string,string>();
+  function set(key:string,value:string){
+    if(metadata.has(key)&&metadata.get(key)!==value)throw new Error('PDF_CONFLICT');
+    metadata.set(key,value);
   }
-  if(!rows.length || !metadata.has('opening_balance') || !metadata.has('closing_balance'))throw new Error('Incomplete PDF');
-  if(rows.length>2000)throw new Error('Too many entries');
+  if(period){set('period_start',period.from);set('period_end',period.to);}
+  const card=lines.some(l=>/^(?:account type:? credit card|credit card statement|(?:visa|mastercard) statement)\b/i.test(l))
+    || (lines.some(l=>/^previous balance\b/i.test(l))&&lines.some(l=>/^new balance\b/i.test(l))&&lines.some(l=>/^minimum payment\b/i.test(l)));
+  if(card)set('account_type','Credit card');
+  // Only reverse the conventional card statement "amount owed" presentation.
+  // Normalized tables with signed opening/closing balances already use ledger signs.
+  const owed=card&&lines.some(l=>/^previous balance\b/i.test(l))&&lines.some(l=>/^new balance\b/i.test(l));
+  let opening:number|undefined,closing:number|undefined;
+  const body:string[]=[];
+  for(const line of lines){
+    const type=line.match(/^(?:account type:? )?(chequing|checking|savings|credit card|line of credit)(?: account)?$/i);
+    if(type){set('account_type',type[1].toLowerCase()==='credit card'?'Credit card':type[1].toLowerCase());continue;}
+    const currency=line.match(/^currency:? ([a-z]{3})$/i);
+    if(currency){set('currency',currency[1].toUpperCase());continue;}
+    const label=line.replace(atStart,'');
+    const key=fields.find(([pattern])=>pattern.test(label))?.[1];
+    const value=key&&popAmount(label);
+    if(key&&value&&!(/^(?:interest_charges|minimum_payment)$/.test(key)&&atStart.test(line))){
+      const amount=owed&&key.endsWith('_balance')?debtSign(value):value.minor;
+      set(key,format(amount));
+      if(key==='opening_balance')opening=amount;
+      if(key==='closing_balance')closing=amount;
+      continue;
+    }
+    body.push(line);
+  }
+  let header:ReturnType<typeof table>,previous=opening,lastDate='';
+  const rows:string[][]=[];
+  const amounts:number[]=[];
+  for(let i=0;i<body.length;i++){
+    const line=body[i];
+    let next=table(line);
+    if(!next&&/^(?:date|description|transaction date|trans\.? date)\b/i.test(line)&&!/\d/.test(line)){
+      for(let n=2;n<=5&&i+n<=body.length;n++){
+        const joined=body.slice(i,i+n).join(' ');
+        if(/\d/.test(joined))break;
+        next=table(joined);
+        if(next){i+=n-1;break;}
+      }
+    }
+    if(next){
+      if(/^balance(?: \(\$\))?$/i.test(body[i+1]??'')){next.running=true;i++;}
+      header=next;continue;
+    }
+    if(!header||(!header.last&&summary.test(line))||/^period (start|end)\b/i.test(line))continue;
+    let tail=popAmount(line);
+    if(!tail){
+      if(atStart.test(line)||/\d[.,]\d\d\b/.test(line))throw new Error('PDF_LAYOUT');
+      continue;
+    }
+    const balance=header.running?tail.minor:undefined;
+    let detail=tail.prefix;
+    if(header.last){
+      const match=detail.match(dateLast);
+      if(!match)throw new Error('PDF_DATE');
+      lastDate=dateOf(match[2],period);
+      detail=match[1];
+    }
+    if(header.running){
+      tail=popAmount(detail);
+      if(!tail)throw new Error('PDF_COLUMNS');
+      detail=tail.prefix;
+    }
+    if(!header.last){
+      const first=detail.match(atStart);
+      if(first){
+        detail=detail.slice(first[0].length);
+        const posted=header.posted&&detail.match(atStart);
+        if(header.posted&&!posted)throw new Error('PDF_DATE');
+        lastDate=dateOf(posted?posted[1]:first[1],period);
+        if(posted)detail=detail.slice(posted[0].length);
+      } else if(!header.running||!lastDate||anywhere.test(detail)||/^\d+[./-]\d+/.test(detail))throw new Error('PDF_DATE');
+    }
+    if(!detail||/\d[.,]\d\d\b/.test(detail))throw new Error('PDF_LAYOUT');
+    if(owed&&(header.running||header.split))throw new Error('PDF_COLUMNS');
+    const amount=owed?debtSign(tail):signedAmount(tail,previous,balance,header.split);
+    if(!amount)throw new Error('PDF_AMOUNT');
+    if(rows.length>=2000)throw new Error('PDF_LIMIT');
+    amounts.push(amount);
+    rows.push([lastDate,merchantName(detail)??'',format(amount)]);
+    previous=balance;
+  }
+  if(!rows.length)throw new Error('PDF_LAYOUT');
+  if(opening===undefined||closing===undefined)throw new Error('PDF_BALANCES');
+  if(sum([opening,...amounts])!==closing)throw new Error('PDF_MISMATCH');
   const quote=(v:string)=>'"'+v.replace(/"/g,'""')+'"';
-  return [['date','description','amount',...metadata.keys()],...rows.map(row=>[...row,...metadata.values()])]
+  return [['date','merchant','amount',...metadata.keys()],...rows.map(row=>[...row,...metadata.values()])]
     .map(row=>row.map(quote).join(',')).join('\n');
 }
