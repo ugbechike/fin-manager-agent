@@ -1,11 +1,11 @@
 import React,{useState} from 'react';
 import {ActivityIndicator} from 'react-native';
-import {Account,AccountInput,AccountType,Currency} from '@fin/api-contracts';
+import {Day,Account,AccountInput,AccountType,Currency} from '@fin/api-contracts';
 import {Body,Button,Card,Choices,Field,Heading,Notice,Page,Title} from '@fin/design-system';
 import {validateStatement} from '@fin/statement-parser';
 import {useAction,useOverview} from '../../shared/api';
 import {minorUnits,money} from '../../shared/format';
-import {pickStatements,Preview,Selection} from './readCsv';
+import {groupBatch,pickStatements,Preview,Selection} from './readCsv';
 import {ImportCard} from './ImportCard';
 import {Landscape} from '../../shared/visual';
 
@@ -42,6 +42,11 @@ function ConfirmAccount({preview,accounts,next}:{preview:Preview;accounts:Accoun
 export function ImportFlow({close,done}:{close:()=>void;done:()=>void}){
   const query=useOverview();
   const [queue,setQueue]=useState<Selection[]>([]);
+  const [failures,setFailures]=useState<Selection[]>([]);
+  const [retry,setRetry]=useState<number>();
+  const [from,setFrom]=useState('');
+  const [to,setTo]=useState('');
+  const [summary,setSummary]=useState(false);
   const [account,setAccount]=useState<AccountType>();
   const [progress,setProgress]=useState('');
   const [results,setResults]=useState<string[]>([]);
@@ -51,7 +56,12 @@ export function ImportFlow({close,done}:{close:()=>void;done:()=>void}){
     setError('');setProgress('Choosing documents…');
     try{
       const batch=await pickStatements(query.data?.currency??'CAD',(i,total)=>setProgress(`Reading ${i} of ${total} locally…`));
-      setQueue(batch);
+      if(batch.length){
+        const grouped=groupBatch(batch);
+        setFailures(grouped.failures);
+        setQueue(grouped.ready);
+        setSummary(grouped.failures.length>0);
+      }
     }catch{setError('Select up to ten local statements and try again.');}
     finally{setProgress('');}
   }
@@ -59,11 +69,53 @@ export function ImportFlow({close,done}:{close:()=>void;done:()=>void}){
     setResults(old=>[...old,'File '+(current.index+1)+' · '+note]);
     setAccount(undefined);setQueue(old=>old.slice(1));
   }
+  function closeRetry(){
+    setRetry(undefined);setFrom('');setTo('');setError('');
+  }
+  async function retryWithDates(index:number){
+    if(!Day.safeParse(from).success||!Day.safeParse(to).success||from>to){
+      setError('Enter the printed start and end dates as YYYY-MM-DD.');return;
+    }
+    setError('');setProgress('Select the same PDF in Files…');
+    try{
+      const [file]=await pickStatements(query.data?.currency??'CAD',()=>setProgress('Checking dates and balances…'),{from,to});
+      if(!file)return;
+      if(!file.preview){setError(file.error??'Could not read this PDF.');return;}
+      setQueue(old=>[...old,{...file,index}].sort((a,b)=>a.index-b.index));
+      setFailures(old=>old.filter(item=>item.index!==index));
+      closeRetry();
+    }catch{setError('Select one PDF and try again.');}
+    finally{setProgress('');}
+  }
+  if(retry!==undefined)return <Page>
+    <Heading eyebrow={'File '+(retry+1)} title="Check the statement period"/>
+    <Body>Enter the dates printed on the statement, then select that PDF again. Still deleted the temporary copy.</Body>
+    <Field label="From (YYYY-MM-DD)" value={from} onChangeText={setFrom}/>
+    <Field label="To (YYYY-MM-DD)" value={to} onChangeText={setTo}/>
+    {!!error&&<Notice error>{error}</Notice>}
+    {!!progress&&<Body>{progress}</Body>}
+    <Button label="Select the same PDF" busy={!!progress} onPress={()=>retryWithDates(retry)}/>
+    <Button secondary label="Back" disabled={!!progress} onPress={closeRetry}/>
+  </Page>;
+  if(summary)return <Page>
+    <Heading eyebrow="Private import" title={queue.length+' of '+(queue.length+failures.length)+' ready to review'}/>
+    <Body>No entries from this batch have been saved. File numbers follow the order returned by Files.</Body>
+    {!!queue.length&&<Button label="Review ready statements" onPress={()=>setSummary(false)}/>}
+    {!!failures.length&&<Title>Couldn’t read {failures.length} {failures.length===1?'statement':'statements'}</Title>}
+    {failures.map(f=><React.Fragment key={f.index}>
+      <Notice error>File {f.index+1} · {f.error}</Notice>
+      {f.missingPeriod&&<Button secondary label={'Enter dates for file '+(f.index+1)} onPress={()=>setRetry(f.index)}/>}
+    </React.Fragment>)}
+    <Button label={queue.length?'Discard batch':'Back to file selection'} secondary onPress={()=>{
+      setQueue([]);setFailures([]);setSummary(false);
+    }}/>
+  </Page>;
   return <Page key={String(current?.index)+account?.id}>
     <Heading eyebrow={current?`File ${current.index+1} · ${queue.length} left`:'Private import'} title={current?'Review statement':'Add statements'}/>
     {!!progress&&<><ActivityIndicator/><Body>{progress}</Body></>}
     {!current&&!progress&&<>
       {!results.length&&<Landscape/>}
+      {failures.map(f=><Notice key={f.index} error>File {f.index+1} · {f.error}</Notice>)}
       {results.map((text,i)=><Notice key={i}>{text}</Notice>)}
       {!!results.length&&<Button label="Continue to manager" onPress={done}/>}
       <Body>Choose up to ten CSV or text PDF statements. Files stay here. Only approved details are sent.</Body>
@@ -72,7 +124,6 @@ export function ImportFlow({close,done}:{close:()=>void;done:()=>void}){
       {error&&<Notice error>{error}</Notice>}
       <Button label="Back" secondary onPress={close}/>
     </>}
-    {current?.error&&<Notice error>{current.error}</Notice>}
     {current?.preview&&(account?<ImportCard initial={current.preview.draft} account={account} done={advance} discard={()=>advance('Skipped')}/>:
       <ConfirmAccount preview={current.preview} accounts={query.data?.accounts??[]} next={setAccount}/>)}
     {current&&!account&&<Button label="Skip this file" secondary onPress={()=>advance('Skipped')}/>}

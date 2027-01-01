@@ -69,8 +69,8 @@ export function extractStatement(format: 'csv'|'pdf', content: string, accountId
   if (!source) throw new Error('PDF extraction unavailable on this device');
   return source.extract(content, accountId, currency);
 }
-export function previewStatement(format:'pdf'|'csv',text:string,fallback:ProfileCurrency='CAD'){
-  const input=format==='pdf'?pdfRows(text):text;
+export function previewStatement(format:'pdf'|'csv',text:string,fallback:ProfileCurrency='CAD',period?:{from:string;to:string}){
+  const input=format==='pdf'?pdfRows(text,period):text;
   const [header,...rows]=readCsv(input.replace(/^\uFEFF/,''));
   const keys=header.map(h=>h.trim().toLowerCase().replace(/[ -]+/g,'_'));
   function distinct(column:string){

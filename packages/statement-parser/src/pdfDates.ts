@@ -7,9 +7,16 @@ const numeric = '\\d{1,2}/\\d{1,2}(?:/\\d{4})?';
 export const token = '(?:\\d{4}[-/]\\d{2}[-/]\\d{2}|'+named+'|'+numeric+')';
 export const atStart = new RegExp('^('+token+')\\s+', 'i');
 export const anywhere = new RegExp('\\b'+token+'\\b','i');
-const pair = new RegExp('(?:^|\\s)('+named+') +('+named+')$','i');
+const pair = new RegExp('(?:^|\\s)('+named+') +('+named+')(?=\\s|$)','i');
 const range = new RegExp('\\b('+token+')\\s*(?:to|through|until|[-–—])\\s*('+token+')\\b','i');
 
+// PDFKit can split a date around the slash, a line break or a typeset dash.
+export function normalizeDates(line:string){
+  return line.replace(/[\u200B\uFEFF\u00ad]/g,'').replace(/[\u2010-\u2015\u2212]/g,'-')
+    .replace(/[\u2044\u2215]/g,'/').replace(/(\d) *\/ *(?=\d)/g,'$1/')
+    .replace(/(\d),([12]\d{3})\b/g,'$1, $2')
+    .replace(/(\d{1,2})\/(\d{2,4})\s*-\s*(?=[A-Za-z]{3}\d)/g,'$1/$2 - ');
+}
 type Period = {from:string;to:string};
 function parts(input:string) {
   const raw = input.toLowerCase().replace(/[.,]/g,'');
@@ -29,15 +36,25 @@ function parts(input:string) {
 export function periodOf(lines:string[]):Period|undefined {
   let from='', to='';
   function set(start:string,end:string) {
-    if ((from&&from!==start)||(to&&to!==end)) throw new Error('PDF_DATE');
+    if ((from&&from!==start)||(to&&to!==end)) throw new Error('PDF_DATE_CONFLICT');
     from=start; to=end;
   }
-  let fromTo=false;
-  for(const line of lines){
-    if(/\bstatement (?:from|period)\b/i.test(line))fromTo=true;
-    const adjacent=fromTo?line.match(pair):null;
-    const match=line.match(range)??(adjacent&&adjacent.slice(1).every(d=>/(?:\/\d{2}|[ /]\d{4})$/.test(d))?adjacent:null);
-    if(match)fromTo=false;
+  const labelled=/\bstatement\s*(?:from|period)\b/i;
+  const hasLabel=lines.some(line=>labelled.test(line));
+  let until=-1;
+  for(const [i,line] of lines.entries()){
+    if(labelled.test(line))until=i+4;
+    const explicit=/^period (?:start|end):? /i.test(line);
+    if(hasLabel&&i>until&&!explicit)continue;
+    const header=i<=until;
+    let match=line.match(range);
+    if(header&&!match){
+      // Only join adjacent header fragments. Do not scan transaction descriptions for periods.
+      const joined=lines.slice(i,i+3).join(' ');
+      const adjacent=joined.match(pair);
+      match=joined.match(range)??(adjacent&&adjacent.slice(1).every(d=>/(?:\/\d{2}|[ /]\d{4})$/.test(d))?adjacent:null);
+    }
+    if(match)until=-1;
     if(match){
       let start=parts(match[1]),end=parts(match[2]);
       if(end.length===10&&start.length===5){
@@ -58,13 +75,13 @@ export function periodOf(lines:string[]):Period|undefined {
 export function dateOf(input:string, period?:Period) {
   const value=parts(input);
   if(value.length===10){
-    if(!Day.safeParse(value).success||(period&&(value<period.from||value>period.to)))throw new Error('PDF_DATE');
+    if(!Day.safeParse(value).success||(period&&(value<period.from||value>period.to)))throw new Error('PDF_DATE_RANGE');
     return value;
   }
-  if(!period)throw new Error('PDF_DATE');
+  if(!period)throw new Error('PDF_DATE_PERIOD');
   const options=[...new Set([period.from.slice(0,4),period.to.slice(0,4)])]
     .map(year=>year+'-'+value)
     .filter(day=>day>=period.from&&day<=period.to&&Day.safeParse(day).success);
-  if(options.length!==1||Number(period.to.slice(0,4))-Number(period.from.slice(0,4))>1)throw new Error('PDF_DATE');
+  if(options.length!==1||Number(period.to.slice(0,4))-Number(period.from.slice(0,4))>1)throw new Error('PDF_DATE_RANGE');
   return options[0];
 }

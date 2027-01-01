@@ -2,6 +2,8 @@
 
 Manual entries can supply the entire history. Choose up to ten statements from welcome, the Manager attachment button or Money. The app suggests a type from account_type and a currency from currency when available. Confirm a new account or choose an existing one. Keep original documents out of chat. There is no remote fallback.
 
+When some files fail, the batch summary lists each failure by selection number and keeps readable statements available for review. A missing period can be entered from the printed statement. Re-select just that PDF because the temporary copy was discarded. Entered dates cannot override a detected period. Check the proposed dates and balances before approval. The app does not borrow dates from other files.
+
 ## Text PDFs on iOS
 
 PDFKit extracts text locally, up to 8 MB, 40 pages and one million characters. Select the original digital statement. If PDFKit requires a password, Still prompts in a secure native field. Enter the document password provided by your bank or skip the file. After three unsuccessful attempts, select it again. No unlocked copy is created.
@@ -28,7 +30,7 @@ Date Description Amount
 
 ### TD statement layouts
 
-The parser recognizes Statement of Account tables with Description, Withdrawals, Deposits, Date and Balance, including a statement range such as `AUG 31/26 - SEP 29/26`. Two-digit years are interpreted as 20YY. For blank balance cells, PDFKit uses the positions of the withdrawal and deposit columns. Still checks accumulated activity against each printed balance and rejects ambiguous directions. Without a separate closing balance, Still requires a printed final balance plus an explicit period and either matching withdrawal and deposit totals or a final dated checkpoint on the period end for sparse tables. Page carryovers must agree. Branch and account numbers are excluded from the review draft.
+The parser recognizes Statement of Account tables with Description, Withdrawals, Deposits, Date and Balance, including a statement range such as `AUG 31/26 - SEP 29/26`. Two-digit years are interpreted as 20YY. For blank balance cells, PDFKit uses the positions of the withdrawal and deposit columns. Still checks accumulated activity against each printed balance and rejects ambiguous directions. Without a separate closing balance, Still requires a printed final balance plus an explicit period and either matching withdrawal and deposit totals or a final dated checkpoint on the period end for sparse tables. Page carryovers must agree. Each printed pair of totals must match the activity on its page or the cumulative activity. Branch and account numbers are excluded from the review draft.
 
 For credit cards, the Transaction Date, Posting Date, Activity Description and Amount layout uses the posting date for the statement period. For supported two-column card pages, PDFKit separates transaction rows from the rewards panel and payment slip. The balance summary supplies the amounts owed. With previous and new balances owed, purchases increase debt and payments reduce it. Check the transaction purpose before approval. This coverage was tested using synthetic layouts, not original bank statements.
 

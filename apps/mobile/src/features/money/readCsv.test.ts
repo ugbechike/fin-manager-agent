@@ -11,7 +11,7 @@ vi.mock('expo-file-system', () => ({ Paths:{document:{uri:'file:///app/Documents
   text() { return mocks.read(); }
   delete() { mocks.remove(); }
 } }));
-import { pickStatements,readLocalCsv } from './readCsv';
+import { groupBatch,pickStatements,readLocalCsv } from './readCsv';
 const account = {id:'11111111-1111-4111-8111-111111111111',label:'Savings',currency:'CAD',asOf:'2026-01-01',balance:0} as const;
 describe('local file import boundary', () => {
   beforeEach(() => {
@@ -97,6 +97,58 @@ describe('local file import boundary', () => {
       expect(extract.mock.calls[0]).toEqual(['file:///app/tmp/first.pdf']);
       expect(fetch).not.toHaveBeenCalled();
     }finally{fetch.mockRestore();}
+  });
+  it.each(['all valid','mixed','all missing'])('isolates dates across ten TD files (%s)',async mode=>{
+    const fetch=vi.spyOn(globalThis,'fetch');
+    try{
+      const months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT'];
+      const assets=months.map((month,i)=>({name:'PRIVATE'+i+'.pdf',uri:'file:///app/tmp/'+i+'.pdf'}));
+      mocks.pick.mockResolvedValueOnce({canceled:false,assets});
+      const extract=vi.fn();
+      months.forEach((m,i)=>{
+        const period=mode==='all missing'||(mode==='mixed'&&i===0)?'':
+          m+' 01 / 26 – '+m+' 28 / 26';
+        extract.mockResolvedValueOnce([
+          'Statement of Account Account Type Statement From To',period,
+          'Description Withdrawals Deposits Date Balance','BALANCE FORWARD '+m+'01 100.00',
+          'Netflix PRIVATE -5.00 '+m+'02','Pay +10.00 '+m+(mode==='mixed'&&i===4?'29':'28')+' 105.00',
+        ].join('\n'));
+      });
+      mocks.pdf.mockReturnValue({extract});
+      const progress=vi.fn();
+      const {ready,failures}=groupBatch(await pickStatements('CAD',progress));
+      expect(ready).toHaveLength(mode==='mixed'?8:mode==='all valid'?10:0);
+      expect(failures).toHaveLength(10-ready.length);
+      if(mode==='mixed'){
+        expect(failures.map(f=>f.index)).toEqual([0,4]);
+        expect(failures[0].error).toContain('statement period is missing');
+        expect(failures[1].error).toContain('outside');
+      }
+      for(const item of ready){
+        expect(item.preview?.draft.statement.to).toBe('2026-'+String(item.index+1).padStart(2,'0')+'-28');
+      }
+      expect(progress).toHaveBeenLastCalledWith(10,10);
+      expect(mocks.remove).toHaveBeenCalledTimes(10);
+      expect(fetch).not.toHaveBeenCalled();
+      expect(JSON.stringify({ready,failures})).not.toMatch(/PRIVATE|file:/);
+    }finally{fetch.mockRestore();}
+  });
+  it('recovers one missing period without keeping text, mixing files or disabling reconciliation',async()=>{
+    const assets=[{name:'private.pdf',uri:'file:///app/tmp/private.pdf'}];
+    mocks.pick.mockResolvedValue({canceled:false,assets});
+    const text=['Statement of Account','Description Withdrawals Deposits Date Balance',
+      'Balance forward JAN01 100.00','Pay +5.00 JAN07 105.00','Closing Balance 105.00'].join('\n');
+    mocks.pdf.mockReturnValue({extract:vi.fn().mockResolvedValue(text)});
+    const [failure]=await pickStatements('CAD',vi.fn());
+    expect(failure.missingPeriod).toBe(true);
+    expect(JSON.stringify(failure)).not.toMatch(/private|105|JAN07/);
+    const range={from:'2026-01-01',to:'2026-01-31'};
+    const [retry]=await pickStatements('CAD',vi.fn(),range);
+    expect(mocks.pick).toHaveBeenLastCalledWith(expect.objectContaining({multiple:false,type:['application/pdf']}));
+    expect(retry.preview?.draft.transactions[0].date).toBe('2026-01-07');
+    mocks.pick.mockResolvedValueOnce({canceled:false,assets:[...assets,...assets]});
+    await expect(pickStatements('CAD',vi.fn(),range)).rejects.toThrow();
+    expect(mocks.remove).toHaveBeenCalledTimes(4);
   });
   it('cancellation does not read or delete a file', async () => {
     mocks.pick.mockResolvedValueOnce({ canceled: true });

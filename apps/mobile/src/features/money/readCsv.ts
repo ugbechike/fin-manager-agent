@@ -18,8 +18,9 @@ function isPickerCopy(uri: string) {
 
 type Asset=DocumentPicker.DocumentPickerAsset;
 export type Preview=ReturnType<typeof previewStatement>;
-export type Selection={index:number;preview?:Preview;error?:string};
-async function consume(asset:Asset,currency:AccountType['currency'],skip:boolean) {
+export type Selection={index:number;preview?:Preview;error?:string;missingPeriod?:boolean};
+type Period={from:string;to:string};
+async function consume(asset:Asset,currency:AccountType['currency'],skip:boolean,period?:Period) {
   const web=asset.file;
   const owned=!web && Platform.OS==='ios' && isPickerCopy(asset.uri);
   const content=Platform.OS==='android' && asset.uri.startsWith('content://');
@@ -36,7 +37,7 @@ async function consume(asset:Asset,currency:AccountType['currency'],skip:boolean
       if(!owned)throw new Error('PDF_PLATFORM');
       const reader=requireOptionalNativeModule<{extract:(uri:string)=>Promise<string>}>('StillPDF');
       if(!reader)throw new Error('Unsupported document');
-      return previewStatement('pdf',await reader.extract(asset.uri),currency);
+      return previewStatement('pdf',await reader.extract(asset.uri),currency,period);
     }
     return previewStatement('csv',await file.text(),currency);
   } finally {
@@ -61,33 +62,52 @@ const messages=new Map([
   ['PDF_INVALID','Unable to open this PDF. Download it again from your bank.'],
   ['PDF_LIMIT','Use a smaller statement (up to 8 MB, 40 pages and 2,000 entries).'],
   ['PDF_PLATFORM','PDF import requires the Still iOS app. You can also choose CSV.'],
-  ['PDF_DATE','Dates are unclear. Select the full statement with its date range or export CSV.'],
+  ['PDF_DATE_PERIOD','The statement period is missing or unreadable. Select the original PDF with the first page included.'],
+  ['PDF_DATE_RANGE','A date falls outside the statement period or is invalid. Check the dates in this file.'],
+  ['PDF_DATE_CONFLICT','This PDF shows conflicting statement periods. Choose one statement per file.'],
+  ['PDF_DATE_POSTING','A card entry is missing its posting date. Try the bank’s CSV export.'],
+  ['PDF_DATE_ROW','Still could not match an amount to a dated row. Try the bank’s CSV export.'],
+  ['PDF_DATE','The date format or statement period is ambiguous. Check the original dates or use CSV.'],
   ['PDF_BALANCES','Could not find both starting and ending balances. Try the full statement or CSV.'],
   ['PDF_COLUMNS','Could not tell deposits from withdrawals. Try a CSV with signed amounts.'],
-  ['PDF_CONFLICT','Conflicting details. Select one account and one statement period at a time.'],
+  ['PDF_CONFLICT_ACCOUNT_TYPE','The PDF shows different account types. Choose one account per file.'],
+  ['PDF_CONFLICT_CURRENCY','The PDF shows different account currencies. Choose one currency per file.'],
+  ['PDF_CONFLICT_OPENING_BALANCE','The starting balances disagree. Check the PDF pages.'],
+  ['PDF_CONFLICT_CLOSING_BALANCE','The ending balances disagree. Check the PDF pages.'],
+  ['PDF_CONFLICT_MINIMUM_PAYMENT','The PDF shows conflicting minimum payments.'],
+  ['PDF_CONFLICT_INTEREST_CHARGES','The PDF shows conflicting interest totals.'],
+  ['PDF_MISMATCH_TOTALS','The printed totals do not match the transactions. Check for missing pages.'],
   ['PDF_MISMATCH','The transactions do not match the balances. Check the full statement or export CSV.'],
 ]);
-function pdfProblem(error:unknown){
-  const code=(error as {code?:string})?.code??(error instanceof Error?error.message:'');
-  return messages.get(code)??'Still could not read this transaction layout. Try a CSV export from your bank.';
+function errorCode(error:unknown){
+  return (error as {code?:string})?.code??(error instanceof Error?error.message:'');
 }
-export async function pickStatements(currency:AccountType['currency'],progress:(n:number,total:number)=>void){
-  const selection=await DocumentPicker.getDocumentAsync({multiple:true,base64:false,copyToCacheDirectory:false,
-    type:['text/csv','text/plain','application/vnd.ms-excel','application/pdf']});
+function pdfProblem(error:unknown){
+  return messages.get(errorCode(error))??'Still could not read this transaction layout. Try a CSV export from your bank.';
+}
+export function groupBatch(batch:Selection[]){
+  const ready=batch.filter(item=>item.preview);
+  const failures=batch.filter(item=>!item.preview);
+  return {ready,failures};
+}
+export async function pickStatements(currency:AccountType['currency'],progress:(n:number,total:number)=>void,period?:Period){
+  const selection=await DocumentPicker.getDocumentAsync({multiple:!period,base64:false,copyToCacheDirectory:false,
+    type:period?['application/pdf']:['text/csv','text/plain','application/vnd.ms-excel','application/pdf']});
   if(selection.canceled)return [];
   const results:Selection[]=[];
   const total=selection.assets.length;
+  const invalid=period?total!==1||!selection.assets[0]?.name.toLowerCase().endsWith('.pdf'):total>10;
   for(const [index,asset] of selection.assets.entries()){
     try{
       progress(index+1,total);
-      const preview=await consume(asset,currency,total>10);
+      const preview=await consume(asset,currency,invalid,period);
       if(preview)results.push({index,preview});
     }catch(error){
       const pdf=/\.pdf$/i.test(asset.name);
-      results.push({index,error:pdf?pdfProblem(error):
+      results.push({index,missingPeriod:pdf&&errorCode(error)==='PDF_DATE_PERIOD',error:pdf?pdfProblem(error):
         'Choose a CSV under 1 MB with date and signed amount columns. Use one account per file.'});
     }
   }
-  if(total>10)throw new Error('Select up to ten documents at once.');
+  if(invalid)throw new Error('Select up to ten documents at once.');
   return results;
 }

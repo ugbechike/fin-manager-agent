@@ -1,6 +1,7 @@
-import {statementLines} from './td';
+import {Day} from '@fin/api-contracts';
+import {checkTotals,statementLines} from './td';
 import {sum} from '@fin/financial-engine';
-import {atStart,anywhere,dateOf,periodOf,token} from './pdfDates';
+import {atStart,anywhere,dateOf,periodOf,normalizeDates,token} from './pdfDates';
 import {debtSign,format,popAmount,signedAmount} from './pdfMoney';
 import {merchantName} from './merchant';
 
@@ -22,22 +23,28 @@ function table(line:string){
     posted:/post(?:ing|ed)? date/.test(cleaned)&&/trans(?:action)?\.? date/.test(cleaned)};
 }
 
-export function pdfRows(text:string) {
+export function pdfRows(text:string, supplied?:{from:string;to:string}) {
   if(text.length>1_000_000)throw new Error('PDF_LIMIT');
-  const raw=text.replace(/[−]/g,'-').split(/\r\n?|\n/).map(s=>s.trim().replace(/\s+/g,' ')).filter(Boolean);
+  const raw=text.replace(/[−]/g,'-').split(/\r\n?|\n/).map(s=>normalizeDates(s.trim().replace(/\s+/g,' '))).filter(Boolean);
   if(raw.length>20000||raw.some(l=>l.length>1000))throw new Error('PDF_LIMIT');
-  const {lines,totalsRow}=statementLines(raw);
-  const period=periodOf(lines);
+  const lines=statementLines(raw);
+  const extracted=periodOf(lines);
+  if(supplied){
+    if(!Day.safeParse(supplied.from).success||!Day.safeParse(supplied.to).success||supplied.from>supplied.to)
+      throw new Error('PDF_DATE_RANGE');
+    if(extracted&&(extracted.from!==supplied.from||extracted.to!==supplied.to))throw new Error('PDF_DATE_CONFLICT');
+  }
+  const period=extracted??supplied;
   const metadata=new Map<string,string>();
   function set(key:string,value:string){
-    if(metadata.has(key)&&metadata.get(key)!==value)throw new Error('PDF_CONFLICT');
+    if(metadata.has(key)&&metadata.get(key)!==value)throw new Error('PDF_CONFLICT_'+key.toUpperCase());
     metadata.set(key,value);
   }
   if(period){set('period_start',period.from);set('period_end',period.to);}
   const card=lines.some(l=>/^(?:account type:? credit card|credit card statement|(?:visa|mastercard) statement)\b/i.test(l))
     || (lines.some(l=>/^previous balance\b/i.test(l))&&lines.some(l=>/^new balance\b/i.test(l))&&
       lines.some(l=>/^minimum payment\b|^transaction date posting date activity description amount/i.test(l)));
-  if(card)set('account_type','Credit card');
+  if(card)set('account_type','credit card');
   // Only reverse the conventional card statement "amount owed" presentation.
   // Normalized tables with signed opening/closing balances already use ledger signs.
   const owed=card&&lines.some(l=>/^previous balance\b/i.test(l))&&lines.some(l=>/^new balance\b/i.test(l));
@@ -46,7 +53,7 @@ export function pdfRows(text:string) {
   const checkpoints=new Map<number,number>();
   for(const line of lines){
     const type=line.match(/^(?:account type:? )?(chequing|checking|savings|credit card|line of credit)(?: account)?$/i);
-    if(type){set('account_type',type[1].toLowerCase()==='credit card'?'Credit card':type[1].toLowerCase());continue;}
+    if(type){set('account_type',type[1].toLowerCase().replace('checking','chequing'));continue;}
     const currency=line.match(/^currency:? ([a-z]{3})$/i);
     if(currency){set('currency',currency[1].toUpperCase());continue;}
     const label=line.replace(atStart,'');
@@ -67,12 +74,19 @@ export function pdfRows(text:string) {
     body.push(line);
   }
   let header:ReturnType<typeof table>,previous=opening,lastDate='';
-  let sparse=false;
+  let sparse=false,covered=0,pageStart=0;
   let printedLast=false;
   const rows:string[][]=[];
   const amounts:number[]=[];
   for(let i=0;i<body.length;i++){
     const line=body[i];
+    if(header?.last&&header.split){
+      const total=checkTotals(line,amounts,pageStart);
+      if(total){
+        if(total==='cumulative'||covered===pageStart)covered=amounts.length;
+        continue;
+      }
+    }
     if(checkpoints.has(i)){
       if(previous!==checkpoints.get(i))throw new Error('PDF_MISMATCH');
       continue;
@@ -92,6 +106,7 @@ export function pdfRows(text:string) {
         next.last=/date$/i.test(body[i]);
         i++;
       }
+      pageStart=amounts.length;
       header=next;continue;
     }
     if(!header||(/^page \d+\b/i.test(line))||(!header.last&&summary.test(line))||/^period (start|end)\b/i.test(line))continue;
@@ -105,7 +120,7 @@ export function pdfRows(text:string) {
     let detail=tail?.prefix??line;
     if(header.last){
       const match=detail.match(dateLast);
-      if(!match)throw new Error('PDF_DATE');
+      if(!match)throw new Error('PDF_DATE_ROW');
       lastDate=dateOf(match[2],period);
       detail=match[1];
     }
@@ -124,10 +139,10 @@ export function pdfRows(text:string) {
       if(first){
         detail=detail.slice(first[0].length);
         const posted=header.posted&&detail.match(atStart);
-        if(header.posted&&!posted)throw new Error('PDF_DATE');
+        if(header.posted&&!posted)throw new Error('PDF_DATE_POSTING');
         lastDate=dateOf(posted?posted[1]:first[1],period);
         if(posted)detail=detail.slice(posted[0].length);
-      } else if(!header.running||!lastDate||anywhere.test(detail)||/^\d+[./-]\d+/.test(detail))throw new Error('PDF_DATE');
+      } else if(!header.running||!lastDate||anywhere.test(detail)||/^\d+[./-]\d+/.test(detail))throw new Error('PDF_DATE_ROW');
     }
     if(!detail||/\d[.,]\d\d\b/.test(detail))throw new Error('PDF_LAYOUT');
     if(owed&&(header.running||header.split))throw new Error('PDF_COLUMNS');
@@ -140,9 +155,7 @@ export function pdfRows(text:string) {
     previous=noBalance&&previous!==undefined?sum([previous,amount]):balance;
   }
   if(!rows.length)throw new Error('PDF_LAYOUT');
-  if(totalsRow&&header?.last&&header.split){
-    if(sum(amounts.filter(v=>v>0))!==totalsRow.deposits||
-       sum(amounts.filter(v=>v<0))!==-totalsRow.withdrawals)throw new Error('PDF_MISMATCH');
+  if(covered===amounts.length&&header?.last&&header.split){
     // A statement can end with verified debit/credit totals rather than a separate closing row.
     if(closing===undefined&&previous!==undefined&&period&&printedLast){
       closing=previous;

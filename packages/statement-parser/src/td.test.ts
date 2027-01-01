@@ -96,3 +96,36 @@ it('reads wrapped card headings and excludes FX annotations from posted amounts'
     .replace('DEC 2 DEC 3','FOREIGN CURRENCY 20.00 USD\n@EXCHANGE RATE 1.3875\nDEC 2 DEC 3'));
   expect(result.draft.transactions.map(t=>t.amount)).toEqual([-2775,10000]);
 });
+
+it.each([
+  'AUG 31 / 26 – SEP 29 / 26',
+  'AUG31⁄26 ‑ SEP29⁄26',
+  'AUG 31/26\n-\nSEP 29/26',
+  'AUG 31/26 SEP 29/26 Page 1 of 1',
+])('resolves PDFKit header fragments %s',dates=>{
+  expect(read(bank.replace('AUG 31/26 - SEP 29/26',dates)).draft.statement)
+    .toMatchObject({from:'2026-08-31',to:'2026-09-29'});
+});
+it('distinguishes the labelled period from unrelated promotional dates',()=>{
+  expect(read('Rewards: JAN 1/25 to MAR 1/25\n'+card.replace('28, 2026 - December','28,2026\nto December'))
+    .draft.statement.from).toBe('2026-11-28');
+});
+it('rejects conflicting page periods',()=>{
+  expect(()=>read(bank+'\nStatement From To\nOCT 1/26 - OCT 31/26')).toThrow('PDF_DATE_CONFLICT');
+});
+
+const paged=bank.replace('Page 2 of 2','TOTALS 20.00 0.00\nPage 2 of 2');
+it('checks separate TD page totals and cumulative totals without counting them as activity',()=>{
+  for(const body of [paged,paged.replace('TOTALS 20.00 305.00','TOTALS 0.00 305.00')]){
+    expect(read(body).draft.transactions).toHaveLength(2);
+  }
+  expect(()=>read(paged.replace('TOTALS 20.00 0.00','TOTALS 20.00 1.00'))).toThrow('PDF_MISMATCH_TOTALS');
+});
+it('rejects changes to the printed period, balance or row dates during a single-file retry',()=>{
+  const range={from:'2026-08-31',to:'2026-09-29'};
+  const retry=(text:string)=>previewStatement('pdf',text,'CAD',range);
+  expect(()=>retry(bank.replace('29/26','30/26'))).toThrow('PDF_DATE_CONFLICT');
+  expect(()=>retry(bank.replace('1,785.00','1,784.00'))).toThrow('PDF_MISMATCH');
+  expect(()=>retry(bank.replace('SEP15','OCT15'))).toThrow('PDF_DATE_RANGE');
+  expect(()=>retry(bank+'\nClosing balance 1.00')).toThrow('PDF_CONFLICT_CLOSING_BALANCE');
+});
