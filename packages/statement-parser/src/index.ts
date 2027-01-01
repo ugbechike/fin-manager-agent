@@ -1,4 +1,6 @@
-import { validateStatement } from '@fin/financial-engine';
+import type { LocalTable } from './pdfReview';
+import { Day,Statement } from '@fin/api-contracts';
+import { sum, validateStatement } from '@fin/financial-engine';
 export { validateStatement } from '@fin/financial-engine';
 import Decimal from 'decimal.js';
 import { z } from 'zod/v3';
@@ -88,4 +90,39 @@ export function previewStatement(format:'pdf'|'csv',text:string,fallback:Profile
 }
 export function parseStatement(csv: string, accountId: string, currency: ProfileCurrency) {
   return csvSource.extract(csv, accountId, currency).transactions;
+}
+
+export {readTable,resolveDate,type Candidate,type LocalTable} from './pdfReview';
+
+// Called only after local review. Never forward a candidate or a date hint to the API.
+export function confirmTable(table:LocalTable):ReturnType<typeof previewStatement>{
+  if(table.blocked)throw new Error('Conflicting account or statement details. Check the original before saving.');
+  const {from,to,currency,opening,rows}=table;
+  if(!Day.safeParse(from).success||!Day.safeParse(to).success||from>to)
+    throw new Error('Check the statement start and end dates.');
+  const closing=table.closing??(rows.at(-1)?.date===to?rows.at(-1)?.balance:undefined);
+  if(opening===undefined||closing===undefined)throw new Error('Check the opening and closing balances.');
+  let previous=opening;
+  const transactions=numberOccurrences(rows.map((row,i)=>{
+    if(!Day.safeParse(row.date).success||row.date<from||row.date>to)
+      throw new Error('Check the date on row '+(i+1)+'.');
+    let amount:number;
+    try{amount=decimalToMinor(row.amount);}catch{throw new Error('Check the signed amount on row '+(i+1)+'.');}
+    if(!amount)throw new Error('Check the signed amount on row '+(i+1)+'.');
+    previous=sum([previous,amount]);
+    if(row.balance!==undefined&&row.balance!==previous)throw new Error('Check entries through row '+(i+1)+'. The balance differs.');
+    return TransactionInput.parse({date:row.date,amount,currency,merchant:row.merchant,category:'other',
+      kind:amount<0?'expense':'income',accountId:'00000000-0000-4000-8000-000000000000'});
+  }));
+  for(const total of table.totals){
+    const matches=(start:number)=>{
+      const amounts=transactions.slice(start,total.end).map(t=>t.amount);
+      return sum(amounts.filter(v=>v>0))===total.credit&&sum(amounts.filter(v=>v<0))===-total.debit;
+    };
+    if(!matches(0)&&!matches(total.start))throw new Error('The printed totals do not match. Check the entries.');
+  }
+  const statement=Statement.parse({from,to,periodSource:'statement',openingBalance:opening,closingBalance:closing,
+    minimumPayment:table.minimum,interestCharges:table.interest});
+  validateStatement(transactions,statement);
+  return {draft:{transactions,statement},currency,label:table.label,explicitCurrency:table.explicitCurrency};
 }

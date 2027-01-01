@@ -2,13 +2,13 @@
 
 Manual entries can supply the entire history. Choose up to ten statements from welcome, the Manager attachment button or Money. The app suggests a type from account_type and a currency from currency when available. Confirm a new account or choose an existing one. Keep original documents out of chat. There is no remote fallback.
 
-When some files fail, the batch summary lists each failure by selection number and keeps readable statements available for review. A missing period can be entered from the printed statement. Re-select just that PDF because the temporary copy was discarded. Entered dates cannot override a detected period. Check the proposed dates and balances before approval. The app does not borrow dates from other files.
+When some files fail, the batch summary lists each failure by selection number and keeps readable statements available for review. Readable PDF rows appear before account selection. For unresolved fields, enter the printed period or correct individual dates and signed amounts directly in the on-device draft. Switch between statements with Review another file. Repeated entries stay visible. Nothing in this draft goes to the server. Check the proposed dates and balances before approval. The app does not borrow dates from other files.
 
 ## Text PDFs on iOS
 
 PDFKit extracts text locally, up to 8 MB, 40 pages and one million characters. Select the original digital statement. If PDFKit requires a password, Still prompts in a secure native field. Enter the document password provided by your bank or skip the file. After three unsuccessful attempts, select it again. No unlocked copy is created.
 
-Supported tables include dates with signed amounts, deposits and withdrawals with verifiable column positions or running balances, and card statements showing transaction and posting dates with previous and new amounts owed. Yearless month names require a statement period. Use one account per statement. Still checks the opening and closing balances and rejects ambiguous dates, missing columns and inconsistent amounts. Check the direction and purpose of every entry, especially repayments and refunds. Image-only scans, extraction restrictions and unrecognized layouts need a CSV export.
+Supported tables include dates with signed amounts, deposits and withdrawals with verifiable column positions or running balances, and card statements showing transaction and posting dates with previous and new amounts owed. A statement period resolves yearless month names. Use one account per statement. Uncertain dates, amounts and conflicting balances can be inspected before validation. Only reconciled, confirmed records are eligible for saving. Check the direction and purpose of every entry, especially repayments and refunds. Image-only scans, extraction restrictions and unrecognized layouts need a CSV export.
 
 ```text
 December 15, 2026 to January 14, 2027

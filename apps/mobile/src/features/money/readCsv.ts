@@ -2,7 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
-import { previewStatement } from '@fin/statement-parser';
+import { previewStatement,readTable,type LocalTable } from '@fin/statement-parser';
 import type { AccountType } from '@fin/api-contracts';
 
 function isPickerCopy(uri: string) {
@@ -18,9 +18,9 @@ function isPickerCopy(uri: string) {
 
 type Asset=DocumentPicker.DocumentPickerAsset;
 export type Preview=ReturnType<typeof previewStatement>;
-export type Selection={index:number;preview?:Preview;error?:string;missingPeriod?:boolean};
-type Period={from:string;to:string};
-async function consume(asset:Asset,currency:AccountType['currency'],skip:boolean,period?:Period) {
+export type Selection={index:number;preview?:Preview;table?:LocalTable;error?:string};
+
+async function consume(asset:Asset,currency:AccountType['currency'],skip:boolean) {
   const web=asset.file;
   const owned=!web && Platform.OS==='ios' && isPickerCopy(asset.uri);
   const content=Platform.OS==='android' && asset.uri.startsWith('content://');
@@ -37,9 +37,16 @@ async function consume(asset:Asset,currency:AccountType['currency'],skip:boolean
       if(!owned)throw new Error('PDF_PLATFORM');
       const reader=requireOptionalNativeModule<{extract:(uri:string)=>Promise<string>}>('StillPDF');
       if(!reader)throw new Error('Unsupported document');
-      return previewStatement('pdf',await reader.extract(asset.uri),currency,period);
+      const text=await reader.extract(asset.uri);
+      // Extract candidates independently. A strict match can pre-fill the account step.
+      const table=readTable(text,currency);
+      try{
+        const preview=previewStatement('pdf',text,currency);
+        if(!table.blocked&&preview.draft.transactions.length===table.rows.length)return {preview};
+      }catch{ /* Leave unresolved fields for review on this device. */ }
+      return {table};
     }
-    return previewStatement('csv',await file.text(),currency);
+    return {preview:previewStatement('csv',await file.text(),currency)};
   } finally {
     if(owned)native?.delete();
     if(web && asset.uri.startsWith('blob:'))URL.revokeObjectURL(asset.uri);
@@ -52,7 +59,7 @@ export async function readLocalCsv(account: AccountType) {
   });
   if (selection.canceled) return null;
   const result=await consume(selection.assets[0],account.currency,false);
-  return result?.draft ?? null;
+  return result?.preview?.draft ?? null;
 }
 const messages=new Map([
   ['PDF_PASSWORD','Password not accepted. Check the PDF password from your bank and select the file again.'],
@@ -86,25 +93,25 @@ function pdfProblem(error:unknown){
   return messages.get(errorCode(error))??'Still could not read this transaction layout. Try a CSV export from your bank.';
 }
 export function groupBatch(batch:Selection[]){
-  const ready=batch.filter(item=>item.preview);
-  const failures=batch.filter(item=>!item.preview);
+  const ready=batch.filter(item=>item.preview||item.table);
+  const failures=batch.filter(item=>!item.preview&&!item.table);
   return {ready,failures};
 }
-export async function pickStatements(currency:AccountType['currency'],progress:(n:number,total:number)=>void,period?:Period){
-  const selection=await DocumentPicker.getDocumentAsync({multiple:!period,base64:false,copyToCacheDirectory:false,
-    type:period?['application/pdf']:['text/csv','text/plain','application/vnd.ms-excel','application/pdf']});
+export async function pickStatements(currency:AccountType['currency'],progress:(n:number,total:number)=>void){
+  const selection=await DocumentPicker.getDocumentAsync({multiple:true,base64:false,copyToCacheDirectory:false,
+    type:['text/csv','text/plain','application/vnd.ms-excel','application/pdf']});
   if(selection.canceled)return [];
   const results:Selection[]=[];
   const total=selection.assets.length;
-  const invalid=period?total!==1||!selection.assets[0]?.name.toLowerCase().endsWith('.pdf'):total>10;
+  const invalid=total>10;
   for(const [index,asset] of selection.assets.entries()){
     try{
       progress(index+1,total);
-      const preview=await consume(asset,currency,invalid,period);
-      if(preview)results.push({index,preview});
+      const preview=await consume(asset,currency,invalid);
+      if(preview)results.push({index,...preview});
     }catch(error){
       const pdf=/\.pdf$/i.test(asset.name);
-      results.push({index,missingPeriod:pdf&&errorCode(error)==='PDF_DATE_PERIOD',error:pdf?pdfProblem(error):
+      results.push({index,error:pdf?pdfProblem(error):
         'Choose a CSV under 1 MB with date and signed amount columns. Use one account per file.'});
     }
   }

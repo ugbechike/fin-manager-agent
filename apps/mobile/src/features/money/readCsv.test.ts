@@ -117,15 +117,15 @@ describe('local file import boundary', () => {
       mocks.pdf.mockReturnValue({extract});
       const progress=vi.fn();
       const {ready,failures}=groupBatch(await pickStatements('CAD',progress));
-      expect(ready).toHaveLength(mode==='mixed'?8:mode==='all valid'?10:0);
-      expect(failures).toHaveLength(10-ready.length);
-      if(mode==='mixed'){
-        expect(failures.map(f=>f.index)).toEqual([0,4]);
-        expect(failures[0].error).toContain('statement period is missing');
-        expect(failures[1].error).toContain('outside');
-      }
+      expect(ready).toHaveLength(10);
+      expect(failures).toHaveLength(0);
+      expect(ready.filter(f=>f.table)).toHaveLength(mode==='mixed'?2:mode==='all valid'?0:10);
       for(const item of ready){
-        expect(item.preview?.draft.statement.to).toBe('2026-'+String(item.index+1).padStart(2,'0')+'-28');
+        if(item.table){
+          expect(item.table.rows).toHaveLength(2);
+          expect(item.table.rows[0].amount).toBe('-5.00');
+          expect(item.table.rows[1].date).toBe('');
+        }else expect(item.preview?.draft.statement.to).toBe('2026-'+String(item.index+1).padStart(2,'0')+'-28');
       }
       expect(progress).toHaveBeenLastCalledWith(10,10);
       expect(mocks.remove).toHaveBeenCalledTimes(10);
@@ -139,16 +139,22 @@ describe('local file import boundary', () => {
     const text=['Statement of Account','Description Withdrawals Deposits Date Balance',
       'Balance forward JAN01 100.00','Pay +5.00 JAN07 105.00','Closing Balance 105.00'].join('\n');
     mocks.pdf.mockReturnValue({extract:vi.fn().mockResolvedValue(text)});
-    const [failure]=await pickStatements('CAD',vi.fn());
-    expect(failure.missingPeriod).toBe(true);
-    expect(JSON.stringify(failure)).not.toMatch(/private|105|JAN07/);
-    const range={from:'2026-01-01',to:'2026-01-31'};
-    const [retry]=await pickStatements('CAD',vi.fn(),range);
-    expect(mocks.pick).toHaveBeenLastCalledWith(expect.objectContaining({multiple:false,type:['application/pdf']}));
-    expect(retry.preview?.draft.transactions[0].date).toBe('2026-01-07');
-    mocks.pick.mockResolvedValueOnce({canceled:false,assets:[...assets,...assets]});
-    await expect(pickStatements('CAD',vi.fn(),range)).rejects.toThrow();
-    expect(mocks.remove).toHaveBeenCalledTimes(4);
+    const [item]=await pickStatements('CAD',vi.fn());
+    expect(item.table?.rows[0]).toMatchObject({date:'',hint:'JAN07',amount:'5.00'});
+    expect(JSON.stringify(item)).not.toMatch(/private|PAY |forward/i);
+    expect(mocks.pick).toHaveBeenCalledTimes(1);
+    expect(mocks.remove).toHaveBeenCalledTimes(1);
+  });
+  it('never hides duplicate PDFs or repeated rows before review',async()=>{
+    const assets=Array.from({length:10},()=>({name:'private.pdf',uri:'file:///app/tmp/private.pdf'}));
+    mocks.pick.mockResolvedValueOnce({canceled:false,assets});
+    const text=['Statement of Account','Description Withdrawals Deposits Date Balance',
+      'Balance forward JAN01 100.00','Netflix -5.00 JAN07','Netflix -5.00 JAN07','Closing Balance 90.00'].join('\n');
+    mocks.pdf.mockReturnValue({extract:vi.fn().mockResolvedValue(text)});
+    const batch=await pickStatements('CAD',vi.fn());
+    expect(batch).toHaveLength(10);
+    expect(batch.every(t=>t.table?.rows.length===2)).toBe(true);
+    expect(mocks.remove).toHaveBeenCalledTimes(10);
   });
   it('cancellation does not read or delete a file', async () => {
     mocks.pick.mockResolvedValueOnce({ canceled: true });

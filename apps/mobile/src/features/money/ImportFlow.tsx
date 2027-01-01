@@ -1,7 +1,8 @@
 import React,{useState} from 'react';
 import {ActivityIndicator} from 'react-native';
-import {Day,Account,AccountInput,AccountType,Currency} from '@fin/api-contracts';
-import {Body,Button,Card,Choices,Field,Heading,Notice,Page,Title} from '@fin/design-system';
+import {TableReview} from './TableReview';
+import {Account,AccountInput,AccountType,Currency} from '@fin/api-contracts';
+import {Body,Button,Card,Choices,Field,Heading,Notice,Page,Row,Title} from '@fin/design-system';
 import {validateStatement} from '@fin/statement-parser';
 import {useAction,useOverview} from '../../shared/api';
 import {minorUnits,money} from '../../shared/format';
@@ -17,6 +18,7 @@ function ConfirmAccount({preview,accounts,next}:{preview:Preview;accounts:Accoun
   const [balance,setBalance]=useState(closingBalance===undefined?'':(closingBalance/100).toFixed(2));
   const [error,setError]=useState('');
   const action=useAction();
+  const [page,go]=useState(0);
   async function create(){
     try{
       validateStatement(draft.transactions,draft.statement);
@@ -27,8 +29,13 @@ function ConfirmAccount({preview,accounts,next}:{preview:Preview;accounts:Accoun
       next(Account.parse(result));
     }catch{setError('Check the account type, currency and cleared balance. Enter debts as negative amounts.');}
   }
-  return <Card><Title>Which account is this?</Title>
+  return <Card><Title>Extracted activity</Title>
     <Body>{from} – {to} · {draft.transactions.length} entries</Body>
+    {draft.transactions.slice(page*5,page*5+5).map((r,n)=>
+      <Row key={page*5+n} label={r.date+' · '+(r.merchant??'Unknown merchant')} value={money(r.amount,code)}/>)}
+    {page>0&&<Button secondary label="Previous entries" onPress={()=>go(page-1)}/>}
+    {(page+1)*5<draft.transactions.length&&<Button secondary label="More entries" onPress={()=>go(page+1)}/>}
+    <Title>Which account is this?</Title>
     {accounts.map((a,i)=>a.currency===code&&<Button key={a.id} secondary disabled={action.isPending}
       label={`Use ${a.label} ${i+1} · ${money(a.balance,a.currency)}`} onPress={()=>next(a)}/>)}
     <Choices label={label?'Confirm the suggested type':'New account type'} values={AccountInput.shape.label.options} value={kind} onChange={setKind}/>
@@ -43,9 +50,6 @@ export function ImportFlow({close,done}:{close:()=>void;done:()=>void}){
   const query=useOverview();
   const [queue,setQueue]=useState<Selection[]>([]);
   const [failures,setFailures]=useState<Selection[]>([]);
-  const [retry,setRetry]=useState<number>();
-  const [from,setFrom]=useState('');
-  const [to,setTo]=useState('');
   const [summary,setSummary]=useState(false);
   const [account,setAccount]=useState<AccountType>();
   const [progress,setProgress]=useState('');
@@ -69,43 +73,12 @@ export function ImportFlow({close,done}:{close:()=>void;done:()=>void}){
     setResults(old=>[...old,'File '+(current.index+1)+' · '+note]);
     setAccount(undefined);setQueue(old=>old.slice(1));
   }
-  function closeRetry(){
-    setRetry(undefined);setFrom('');setTo('');setError('');
-  }
-  async function retryWithDates(index:number){
-    if(!Day.safeParse(from).success||!Day.safeParse(to).success||from>to){
-      setError('Enter the printed start and end dates as YYYY-MM-DD.');return;
-    }
-    setError('');setProgress('Select the same PDF in Files…');
-    try{
-      const [file]=await pickStatements(query.data?.currency??'CAD',()=>setProgress('Checking dates and balances…'),{from,to});
-      if(!file)return;
-      if(!file.preview){setError(file.error??'Could not read this PDF.');return;}
-      setQueue(old=>[...old,{...file,index}].sort((a,b)=>a.index-b.index));
-      setFailures(old=>old.filter(item=>item.index!==index));
-      closeRetry();
-    }catch{setError('Select one PDF and try again.');}
-    finally{setProgress('');}
-  }
-  if(retry!==undefined)return <Page>
-    <Heading eyebrow={'File '+(retry+1)} title="Check the statement period"/>
-    <Body>Enter the dates printed on the statement, then select that PDF again. Still deleted the temporary copy.</Body>
-    <Field label="From (YYYY-MM-DD)" value={from} onChangeText={setFrom}/>
-    <Field label="To (YYYY-MM-DD)" value={to} onChangeText={setTo}/>
-    {!!error&&<Notice error>{error}</Notice>}
-    {!!progress&&<Body>{progress}</Body>}
-    <Button label="Select the same PDF" busy={!!progress} onPress={()=>retryWithDates(retry)}/>
-    <Button secondary label="Back" disabled={!!progress} onPress={closeRetry}/>
-  </Page>;
   if(summary)return <Page>
     <Heading eyebrow="Private import" title={queue.length+' of '+(queue.length+failures.length)+' ready to review'}/>
     <Body>No entries from this batch have been saved. File numbers follow the order returned by Files.</Body>
     {!!queue.length&&<Button label="Review ready statements" onPress={()=>setSummary(false)}/>}
     {!!failures.length&&<Title>Couldn’t read {failures.length} {failures.length===1?'statement':'statements'}</Title>}
-    {failures.map(f=><React.Fragment key={f.index}>
-      <Notice error>File {f.index+1} · {f.error}</Notice>
-      {f.missingPeriod&&<Button secondary label={'Enter dates for file '+(f.index+1)} onPress={()=>setRetry(f.index)}/>}
-    </React.Fragment>)}
+    {failures.map(f=><Notice key={f.index} error>File {f.index+1} · {f.error}</Notice>)}
     <Button label={queue.length?'Discard batch':'Back to file selection'} secondary onPress={()=>{
       setQueue([]);setFailures([]);setSummary(false);
     }}/>
@@ -124,6 +97,11 @@ export function ImportFlow({close,done}:{close:()=>void;done:()=>void}){
       {error&&<Notice error>{error}</Notice>}
       <Button label="Back" secondary onPress={close}/>
     </>}
+    {queue.length>1&&!account&&!current.table&&<Button label="Review another file" secondary
+      onPress={()=>setQueue(old=>[...old.slice(1),old[0]])}/>}
+    {current?.table&&<TableReview key={current.index} initial={current.table}
+      browse={queue.length>1?table=>setQueue(old=>[...old.slice(1),{...current,table}]):undefined}
+      next={preview=>setQueue(old=>[{index:current.index,preview},...old.slice(1)])}/>}
     {current?.preview&&(account?<ImportCard initial={current.preview.draft} account={account} done={advance} discard={()=>advance('Skipped')}/>:
       <ConfirmAccount preview={current.preview} accounts={query.data?.accounts??[]} next={setAccount}/>)}
     {current&&!account&&<Button label="Skip this file" secondary onPress={()=>advance('Skipped')}/>}
