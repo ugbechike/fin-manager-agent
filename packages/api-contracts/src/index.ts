@@ -5,3 +5,4 @@ export * from './conversation';
 export * from './goals';
 export * from './documents';
 export * from './redaction';
+export * from './transfer';

@@ -11,4 +11,4 @@ Edit packages/api-contracts as the single source. Add @Contract on Nest endpoint
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Use AnalysisInput only for reviewed, redacted page arrays. Keep final ReviewedDocument free of pages and observations. New normalized evidence belongs only on the verified import route. Maintain opaque IDs for local-only import. Regenerate the client and verify response parsing.
+Keep StillExport strict and versioned in shared contracts. Restrict flags to enums. Export contains no pages, account identifiers or credentials. Keep ReviewedDocument as the sole assisted submission and verify generated client parity.

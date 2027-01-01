@@ -6,6 +6,44 @@ public class StillPDFModule: Module {
   private let picker = PrivatePicker()
   public func definition() -> ModuleDefinition {
     Name("StillPDF")
+    AsyncFunction("chooseExport") { (promise: Promise) in
+      guard let parent = self.appContext?.utilities?.currentViewController() else {
+        return promise.reject("CANCELLED", "Selection closed")
+      }
+      self.picker.choose(parent, promise, transfer: true)
+    }.runOnQueue(.main)
+    AsyncFunction("unlockExport") { (promise: Promise) in
+      guard let url = self.picker.source(0), url.pathExtension.lowercased() == "json" else {
+        return promise.reject("INVALID", "Choose a Still export")
+      }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        guard let parent = self.appContext?.utilities?.currentViewController(),
+              parent.view.window != nil, parent.presentedViewController == nil else {
+          return promise.reject("CANCELLED", "Selection closed")
+        }
+        let alert = UIAlertController(title: "Unlock Still export",
+          message: "Your password stays on this iPhone.", preferredStyle: .alert)
+        alert.addTextField { field in
+          field.isSecureTextEntry = true
+          field.placeholder = "Export password"
+          field.autocorrectionType = .no
+          field.autocapitalizationType = .none
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak alert] _ in
+          alert?.textFields?.first?.text = nil
+          promise.resolve(nil as String?)
+        })
+        alert.addAction(UIAlertAction(title: "Unlock", style: .default) { [weak alert] _ in
+          let password = alert?.textFields?.first?.text ?? ""
+          alert?.textFields?.first?.text = nil
+          DispatchQueue.global(qos: .userInitiated).async {
+            do { promise.resolve(try StillExport.decrypt(PrivatePicker.open(url), password: password)) }
+            catch { promise.reject("INVALID", "Check file and password") }
+          }
+        })
+        parent.present(alert, animated: true)
+      }
+    }.runOnQueue(.main)
     AsyncFunction("choosePrivate") { (promise: Promise) in
       guard let parent = self.appContext?.utilities?.currentViewController() else {
         return promise.reject("CANCELLED", "Selection closed")

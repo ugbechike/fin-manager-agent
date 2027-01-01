@@ -1,0 +1,16 @@
+{
+  "name": "@fin/local-ingestion",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fin/api-contracts": "workspace:*",
+    "@fin/financial-engine": "workspace:*",
+    "@fin/privacy": "workspace:*",
+    "@fin/statement-parser": "workspace:*",
+    "zod": "^4.6.6"
+  }
+}

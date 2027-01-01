@@ -7,7 +7,7 @@ import rateLimit from 'express-rate-limit';
 import { createRepository, Repository } from '@fin/database';
 import {DocumentService,INTERPRET} from './documents/service';
 import {DocumentsController} from './documents/controller';
-import { FinancialManager,interpreter,type Interpreter } from '@fin/agent';
+import { FinancialManager,type Interpreter } from '@fin/agent';
 import { FinanceController } from './finance/finance.controller';
 import { PlansController } from './finance/plans.controller';
 import { FinanceService, REPOSITORY } from './finance/finance.service';
@@ -20,7 +20,7 @@ export type AppOptions = {repository?: Repository; verifier?: TokenVerifier; int
 class AppModule {
   static register(options: AppOptions): DynamicModule {
     return {module: AppModule, controllers:[DocumentsController,FinanceController, PlansController, HealthController], providers:[
-      DocumentService,{provide:INTERPRET,useFactory:()=>options.interpret??interpreter()},
+      DocumentService,{provide:INTERPRET,useFactory:()=>options.interpret??(async()=>{throw Error('Remote document analysis retired');})},
       FinanceService, PlansService, AuthGuard,
       {provide:REPOSITORY,useFactory:() => options.repository ?? createRepository()},
       {provide:VERIFIER,useFactory:() => options.verifier ?? new ManagedTokenVerifier()},

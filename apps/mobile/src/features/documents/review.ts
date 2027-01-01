@@ -1,4 +1,4 @@
-import {ReviewedDocument,type Analysis,type ParsedDocument} from '@fin/api-contracts';
+import {TransferFacts,ReviewedDocument,type Analysis,type ParsedDocument} from '@fin/api-contracts';
 import {normalizeReviewed,reviewReasons,uncitedRows} from '@fin/statement-parser';
 import {minorUnits} from '../../shared/format';
 import type {Item} from './batch';
@@ -11,7 +11,7 @@ export function initialReview(result:Analysis,item:Item,others:Analysis[]){
   const rows=[...doc.rows,...uncitedRows(doc,item.pages)];
   const flags=reviewReasons(rows,others.filter(o=>o.id!==result.id&&o.extraction.currency===doc.currency).flatMap(o=>o.extraction.rows));
   const amounts=Object.fromEntries(figures.map(k=>[k,decimal(doc[k])])) as Record<Figure,string>;
-  const entries=rows.map((r,i)=>({...r,excluded:false,amount:decimal(r.amount),date:r.date??'',flags:flags[i],confirmed:!flags[i].length,
+  const entries=rows.map((r,i)=>({...r,excluded:false,amount:decimal(r.amount),date:r.date??'',flags:flags[i],confirmed:item.format!=='json'&&!flags[i].length,
     description:r.description?.replaceAll('[removed]','').trim()||null,merchant:r.merchant?.replaceAll('[removed]','').trim()||null}));
   return {amounts,entries};
 }
@@ -25,6 +25,8 @@ export function reviewed(id:string,accountId:string|null,doc:ParsedDocument,entr
     if(!row.date||!amount||!row.kind||!row.category)throw Error('Complete row '+(i+1)+'.');
     return [{...row,amount:minorUnits(amount)}];
   });
+  if(facts.openingBalance===null||facts.closingBalance===null)throw Error('Enter both printed balances.');
+  if(!TransferFacts.safeParse(facts).success)throw Error('Check dates and remove private details from labels.');
   const input=ReviewedDocument.parse({reviewed:true,id,accountId,facts});
   const ids=new Map<string,string>();
   normalizeReviewed(input,name=>{

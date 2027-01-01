@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
+import {ActivityIndicator} from 'react-native';
 import {DocumentFlow} from '../documents/DocumentFlow';
-import {ActivityIndicator,Platform} from 'react-native';
 import {TableReview} from './TableReview';
 import {Account,AccountInput,AccountType,Currency} from '@fin/api-contracts';
 import {Body,Button,Card,Choices,Field,Heading,Notice,Page,Row,Title} from '@fin/design-system';
@@ -49,7 +49,6 @@ function ConfirmAccount({preview,accounts,next}:{preview:Preview;accounts:Accoun
   </Card>;
 }
 export function ImportFlow({close,done,share}:{close:()=>void;done:()=>void;share:boolean}){
-  const [assisted,start]=useState(false);
   const query=useOverview();
   const [queue,setQueue]=useState<Selection[]>([]);
   const [failures,setFailures]=useState<Selection[]>([]);
@@ -58,6 +57,8 @@ export function ImportFlow({close,done,share}:{close:()=>void;done:()=>void;shar
   const [progress,setProgress]=useState('');
   const [results,setResults]=useState<string[]>([]);
   const [error,setError]=useState('');
+  const [transfer,open]=useState(false);
+  if(transfer)return <DocumentFlow close={()=>open(false)} done={done}/>;
   const current=queue[0];
   async function pick(){
     setError('');setProgress('Choosing documents…');
@@ -76,7 +77,6 @@ export function ImportFlow({close,done,share}:{close:()=>void;done:()=>void;shar
     setResults(old=>[...old,'File '+(current.index+1)+' · '+note]);
     setAccount(undefined);setQueue(old=>old.slice(1));
   }
-  if(assisted)return <DocumentFlow close={()=>start(false)} done={done} share={share}/>;
   if(summary)return <Page>
     <Heading eyebrow="Private import" title={queue.length+' of '+(queue.length+failures.length)+' ready to review'}/>
     <Body>No entries from this batch have been saved. File numbers follow the order returned by Files.</Body>
@@ -95,8 +95,8 @@ export function ImportFlow({close,done,share}:{close:()=>void;done:()=>void;shar
       {failures.map(f=><Notice key={f.index} error>File {f.index+1} · {f.error}</Notice>)}
       {results.map((text,i)=><Notice key={i}>{text}</Notice>)}
       {!!results.length&&<Button label="Continue to manager" onPress={done}/>}
-      {!results.length&&Platform.OS==='ios'&&<Button label="Review and analyse with AI" onPress={()=>start(true)}/>}
-      <Body>Or use local import for up to ten CSV or text PDF statements without AI.</Body>
+      <Button label="Open encrypted Still export" onPress={()=>open(true)}/>
+      <Body>Use Still on your Mac for private AI extraction. You can also import up to ten CSV or text PDF statements locally here without AI.</Body>
       {query.isError?<Button label="Retry loading accounts" onPress={()=>void query.refetch()}/>:
         <Button label="Import without AI" secondary onPress={pick} disabled={!query.data}/>}
       {error&&<Notice error>{error}</Notice>}

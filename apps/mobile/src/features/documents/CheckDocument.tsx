@@ -10,14 +10,14 @@ import type {Item} from './batch';
 import {EntryCard} from './EntryCard';
 import {initialReview,reviewed,figures} from './review';
 
-type Props={item:Item;result:Analysis;others:Analysis[];finish:(note:string)=>void;back:()=>void};
-export function CheckDocument({item,result,others,finish,back}:Props){
+type Props={item:Item;result:Analysis;others:Analysis[];suggested?:string;finish:(note:string,id?:string)=>void;back:()=>void};
+export function CheckDocument({item,result,others,finish,back,suggested}:Props){
   const query=useOverview(),dashboard=useDashboard(),client=useQueryClient();
   const [initial]=useState(()=>initialReview(result,item,others));
   const [doc,set]=useState(result.extraction);
   const [entries,update]=useState(initial.entries);
   const [values,adjust]=useState(initial.amounts);
-  const [selected,choose]=useState<string>();
+  const [selected,choose]=useState<string|undefined>(suggested);
   const [screen,go]=useState(0);
   const [saving,busy]=useState(false);
   const [error,warn]=useState('');
@@ -40,7 +40,7 @@ export function CheckDocument({item,result,others,finish,back}:Props){
     try{
       const saved=ImportResult.parse(await saveVerifiedDocument(data));
       await client.invalidateQueries();
-      finish(saved.added+' added · '+saved.duplicates+' duplicates · '+saved.reconciled+' matched');
+      finish(saved.added+' added · '+saved.duplicates+' duplicates · '+saved.reconciled+' matched',saved.added||saved.reconciled?accountId??result.id:undefined);
     }catch(e){warn(safeError(e));}
     finally{busy(false);}
   }
@@ -61,14 +61,14 @@ export function CheckDocument({item,result,others,finish,back}:Props){
       {overlap&&<Notice>This period overlaps existing records. Only matching repeats can be skipped safely.</Notice>}
       {(['from','to','paymentDue'] as const).map((key,i)=><Field key={key} label={['From','To','Payment due (optional)'][i]+' · YYYY-MM-DD'}
         value={doc[key]??''} onChangeText={v=>set({...doc,[key]:v||null})}/>)}
-      <Body>Use negative balances for debt. Leave unprinted figures blank.</Body>
+      <Body>Use negative balances for debt. Both balances are required. Leave other unprinted figures blank.</Body>
       {figures.map((key,i)=><Field key={key} label={['Opening balance','Closing balance','Total debits','Total credits','Debt owed','Minimum payment','Interest charges'][i]}
         value={values[key]} onChangeText={v=>adjust({...values,[key]:v})}/>)}
-      {!values.openingBalance&&!values.closingBalance&&<Notice>No balances to reconcile. Coverage is incomplete.</Notice>}
+      {!values.openingBalance&&!values.closingBalance&&<Notice>Enter both printed balances.</Notice>}
     </Card>}
     {entries.slice(screen*4,screen*4+4).map((row,j)=>{
       const i=screen*4+j;
-      return <EntryCard key={i} row={row} i={i} source={item.pages[row.page-1][row.line-1]}
+      return <EntryCard key={i} row={row} i={i} source={item.pages[row.page-1]?.[row.line-1]??'Check the original on your Mac'}
         change={r=>update(old=>old.map((entry,k)=>i===k?r:entry))}/>;
     })}
     {!!error&&<Notice error>{error}</Notice>}

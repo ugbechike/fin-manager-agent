@@ -8,7 +8,8 @@
 - Prefer explicit modules and dependencies; no circular imports, duplicated contracts or speculative infrastructure.
 
 ## Security
-- Raw statements stay on-device. Only allowlisted, user-reviewed normalized CSV data may leave it.
+- Raw statements stay on the source device. Mac ingestion runs under network denial with no API client, credentials or cloud fallback. Export only privacy-checked normalized data in the encrypted Still format.
+- Only the mobile app submits approved records via authenticated API contracts. Never submit export files, document text, model output, passwords or identifiers from source documents.
 - Authenticate every financial route with managed JWT verification plus a single-subject allowlist.
 - Never put credentials or actual financial data in code, logs, fixtures, screenshots, or Git.
 - Encrypt sensitive records using AES-256-GCM with random nonces and versioned external keys.

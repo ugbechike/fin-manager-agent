@@ -8,7 +8,7 @@ NestJS controllers authenticate, validate and delegate to domain services. Zod c
 
 ## Optional statement ingestion
 
-The [assisted iOS workflow](document-analysis.md) uses separate analysis and verified-save contracts. Redacted page text is transient. Only the normalized evidence approved in the second review is encrypted in PostgreSQL. The document interpreter has no financial tools. The manager uses review_history for bounded aggregates.
+The [offline Mac workflow](document-analysis.md) uses a pinned multimodal CLI with network access denied. A shared versioned encrypted export carries normalized statements, group aliases, reconciliation and uncertainties to iOS. Only the mobile client submits approved ReviewedDocument records. The manager uses review_history for bounded aggregates.
 
 ### Local-only alternative
 

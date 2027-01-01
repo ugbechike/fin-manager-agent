@@ -11,4 +11,4 @@ Create a feature module in apps/mobile/src/features with screens/components/hook
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Keep original documents local. For assisted review, open files in place, render only visible content and rebuild bounded text. Require per-file review and renewed approval after edits. Never submit binary input, source paths or unreviewed text. Keep the local-only alternative separate.
+Open encrypted Still exports in place. Keep passwords native, clear picker references in finally, validate the version and recompute reconciliation locally. Confirm rows again after edits. Submit only approved ReviewedDocument records.

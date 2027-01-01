@@ -8,13 +8,13 @@ final class PrivatePicker: NSObject, UIDocumentPickerDelegate {
   private var sources: [URL] = []
   private var pending: Promise?
 
-  func choose(_ parent: UIViewController, _ promise: Promise) {
+  func choose(_ parent: UIViewController, _ promise: Promise, transfer: Bool = false) {
     guard pending == nil else { return promise.reject("BUSY", "Already choosing") }
     sources.removeAll()
     pending = promise
-    let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.pdf, .commaSeparatedText], asCopy: false)
+    let picker = UIDocumentPickerViewController(forOpeningContentTypes: transfer ? [.json] : [.pdf, .commaSeparatedText], asCopy: false)
     picker.delegate = self
-    picker.allowsMultipleSelection = true
+    picker.allowsMultipleSelection = !transfer
     parent.present(picker, animated: true)
   }
   func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
@@ -33,7 +33,7 @@ final class PrivatePicker: NSObject, UIDocumentPickerDelegate {
   static func open(_ url: URL) throws -> Data {
     guard url.isFileURL, url.startAccessingSecurityScopedResource() else { throw CocoaError(.fileReadNoPermission) }
     defer { url.stopAccessingSecurityScopedResource() }
-    let limit = url.pathExtension.lowercased() == "pdf" ? 8_000_000 : 1_000_000
+    let limit = url.pathExtension.lowercased() == "pdf" ? 8_000_000 : url.pathExtension.lowercased() == "json" ? 4_000_000 : 1_000_000
     var output: Data?
     var error: NSError?
     NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &error) { source in

@@ -1,101 +1,66 @@
-import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator} from 'react-native';
-import {requireOptionalNativeModule,uuid} from 'expo';
-import {analyseDocument,askManager} from '@fin/api-client';
-import {useQueryClient} from '@tanstack/react-query';
+import React,{useState} from 'react';
+import {requireOptionalNativeModule} from 'expo';
 import {Body,Button,Card,Heading,Notice,Page,Title} from '@fin/design-system';
-import {ShieldCheck} from 'lucide-react-native';
-import {Rise} from '../../shared/visual';
-import {analyse,prepare,type Reader,type Item} from './batch';
-import {Preview} from './Preview';
+import type {Transfer} from '@fin/api-contracts';
 import {CheckDocument} from './CheckDocument';
+import {readExport,forReview,type Reader} from './transfer';
+import {useDashboard} from '../../shared/api';
 
-export function DocumentFlow({close,done,share}:{close:()=>void;done:()=>void;share:boolean}){
-  const client=useQueryClient();
-  const [items,set]=useState<Item[]>([]);
-  const [selected,select]=useState<string>();
+export function DocumentFlow({close,done}:{close:()=>void;done:()=>void}){
+  const [batch,set]=useState<Transfer>();
+  const [selected,select]=useState<number>();
   const [error,warn]=useState('');
-  const [privacy,explain]=useState(false);
-  const [busy,run]=useState('');
-  const [saved,record]=useState<string[]>([]);
-  const [partial,skipped]=useState(false);
-  const current=items.find(i=>i.id===selected);
-  const active=useRef<AbortController|null>(null);
-  useEffect(()=>()=>active.current?.abort(),[]);
-  function remove(id:string){set(old=>old.filter(i=>i.id!==id));select(undefined);}
-  async function replace(item:Item){
-    const control=new AbortController();
-    active.current=control;warn('');run('choose');
+  const [busy,run]=useState(false);
+  const [saved,record]=useState<Record<string,string>>({});
+  const [accounts,link]=useState<Record<number,string>>({});
+  const dashboard=useDashboard();
+  async function pick(){
+    if(busy)return;
+    run(true);warn('');
     try{
       const reader=requireOptionalNativeModule<Reader>('StillPDF');
-      if(!reader)throw Error();
-      const batch=await prepare(reader,()=>uuid.v4(),control.signal,()=>{});
-      if(batch.length!==1)throw Error();
-      set(old=>old.map(i=>i.id===item.id?{...batch[0],alias:item.alias}:i));
-    }catch{warn('Select one replacement statement.');}
-    finally{active.current=null;run('');}
+      if(!reader?.chooseExport)throw Error();
+      set(await readExport(reader));
+    }catch{warn('Couldn’t open this export. Check the password and choose an intact Still v1 JSON file.');}
+    finally{run(false);}
   }
-  async function work(mode:'choose'|'analyse'){
-    if(active.current)return;
-    const control=new AbortController();
-    active.current=control;
-    warn('');run(mode);
-    try{
-      if(mode==='choose'){
-        const reader=requireOptionalNativeModule<Reader>('StillPDF');
-        if(!reader?.choosePrivate)throw Error('Unsupported');
-        const batch=await prepare(reader,()=>uuid.v4(),control.signal,set);
-        set(control.signal.aborted?[]:batch);
-      }else set(await analyse(items,true,analyseDocument,control.signal,set));
-    }catch{
-      if(mode==='choose')set([]);
-      warn('Unable to complete this step. Select up to 15 supported files and check redactions.');
-    }finally{active.current=null;run('');}
-  }
-  async function continueChat(){
-    run('chat');
-    try{
-      await askManager({message:partial||items.length?'Review my partially imported statement history. What needs clarification?':
-        'Review my imported statements. What should we clarify before planning?',shareWithModel:share});
-      await client.invalidateQueries();
-      done();
-    }catch{warn('History saved. Open the manager to continue or try again.');run('');}
-  }
-  const pending=items.filter(i=>!i.analysis&&i.pages.length&&i.attempts<3);
-  const analyses=items.flatMap(i=>i.analysis?[i.analysis]:[]);
-  if(current)return <Page key={current.id}>
-    {current.analysis?<CheckDocument item={current} result={current.analysis} others={analyses} back={()=>select(undefined)}
-      finish={text=>{record(old=>[...old,'Document '+current.alias+' · '+text]);remove(current.id);}}/>:
-      <Preview item={current} change={next=>set(old=>old.map(i=>i.id===next.id?next:i))} close={()=>select(undefined)}/>}
-  </Page>;
-  return <Page>
-    <Heading eyebrow="Private import" title={saved.length?'Your financial history':'Review before sharing'}/>
-    {!saved.length&&<Rise><ShieldCheck size={26}/>
-      <Body>Your personal and account details are removed before your statements are shared for AI analysis. You can review everything before continuing.</Body>
-      <Body>Automatic checks can miss details. Hide anything private before approving.</Body></Rise>}
-    {!busy&&<Button secondary label={privacy?'Hide privacy details':'What gets shared?'} onPress={()=>explain(!privacy)}/>}
-    {privacy&&<Body>Only the text shown goes through Still to OpenAI. No original files are uploaded. OpenAI normally retains abuse-monitoring data for up to 30 days, with exceptions. Analysis is separate from saving and manager chat.</Body>}
-    {saved.map(text=><Notice key={text}>{text}</Notice>)}
-    {!!busy&&<ActivityIndicator/>}
-    {items.map(item=><Card key={item.id}>
-      <Title>Document {item.alias} · {item.format.toUpperCase()}</Title>
-      <Body>{item.status}</Body>
-      {!!item.error&&<Notice error>{item.error}</Notice>}
-      {!busy&&<>
-        {!!item.pages.length&&<Button secondary={!item.analysis} label={item.analysis?'Check financial details':'Review redactions'} onPress={()=>select(item.id)}/>}
-        {!!item.error&&<Button secondary label="Select replacement file" onPress={()=>replace(item)}/>}
-        <Button secondary label="Remove document" onPress={()=>{skipped(true);remove(item.id);}}/>
-      </>}
-    </Card>)}
+  if(!batch)return <Page>
+    <Heading eyebrow="Private import" title="Open your Mac export"/>
+    <Body>Choose the encrypted JSON in Files. Still unlocks it here. Only statements you approve will be saved.</Body>
     {!!error&&<Notice error>{error}</Notice>}
-    {!busy&&<>
-      {!items.length&&!saved.length&&<Button label="Choose up to 15 PDFs or CSVs" onPress={()=>work('choose')}/>}
-      {!!pending.length&&<Button label={pending.some(t=>t.attempts)?'Approve & analyse remaining files':'Approve & analyse'}
-        disabled={pending.some(t=>!t.reviewed)} onPress={()=>work('analyse')}/>}
-      {(partial||items.some(t=>t.error)||!!saved.length&&!!items.length)&&<Notice>Partial coverage. Only saved documents inform the manager.</Notice>}
-      {!!saved.length&&<Button label="Continue with the manager" onPress={continueChat}/>}
-      <Button secondary label={saved.length?'Finish without a new message':items.length?'Discard batch':'Back'} onPress={saved.length?done:close}/>
-    </>}
-    {!!busy&&busy!=='chat'&&<Button secondary label="Stop processing" onPress={()=>active.current?.abort()}/>}
+    <Button label="Choose encrypted file" busy={busy} onPress={pick}/>
+    <Button secondary label="Back" disabled={busy} onPress={close}/>
+  </Page>;
+  const results=forReview(batch);
+  if(selected!==undefined){
+    const result=results[selected],s=batch.statements[selected];
+    const group=new Set(batch.statements.filter(t=>t.account===s.account).map(t=>t.id));
+    const previous=dashboard.data?.imports.find(t=>t.statement.sourceImportId&&group.has(t.statement.sourceImportId));
+    const item={alias:result.alias,id:s.id,format:'json',pages:[],counts:{},reviewed:false,attempts:0,status:'Review'};
+    return <Page key={s.id}>
+      <CheckDocument item={item} result={result} others={results} suggested={accounts[s.account]??previous?.accountId}
+        back={()=>select(undefined)} finish={(note,id)=>{
+          record({...saved,[s.id]:note});
+          if(id)link({...accounts,[s.account]:id});
+          select(undefined);
+        }}/>
+    </Page>;
+  }
+  return <Page>
+    <Heading eyebrow="Private import" title={results.length+' statements · '+batch.accounts.length+' account groups'}/>
+    <Body>Check each statement against the original on your Mac. Choose the matching Still account for each group.</Body>
+    {batch.statements.map(({id,account,facts,flags,reconciliation:r},i)=>{
+      const prior=dashboard.data?.imports.find(t=>t.statement.sourceImportId===id);
+      return <Card key={id}>
+        <Title>{i+1}. Group {account} · {facts.accountType??'Check type'} · {facts.currency??'Check currency'}</Title>
+        <Body>{facts.from??'?'} – {facts.to??'?'} · {facts.rows.length} entries</Body>
+        <Body>Balance check · {r.status}{r.difference?' · difference '+(r.difference/100).toFixed(2):''}</Body>
+        {!!flags.length&&<Notice>Extraction warnings · {flags.join(', ')}</Notice>}
+        {saved[id]||prior?<Body>{saved[id]||'Already imported'}</Body>:
+          <Button label="Review statement" onPress={()=>select(i)}/>}
+      </Card>;
+    })}
+    <Body>Closing discards unsaved edits. Your encrypted file stays in Files.</Body>
+    <Button label="Done" onPress={Object.keys(saved).length?done:close}/>
   </Page>;
 }

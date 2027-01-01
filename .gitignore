@@ -13,3 +13,10 @@ coverage/
 # Local implementation and delivery notes
 /docs/implementation-plan.md
 /docs/delivery.md
+
+# Offline statement processing
+Still-*.json
+Still-*.json.partial
+review.enc
+review.enc.next
+*.gguf

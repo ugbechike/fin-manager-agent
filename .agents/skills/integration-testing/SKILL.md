@@ -11,4 +11,4 @@ Test real module boundaries with synthetic data. Mock only external model/auth s
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Exercise the two separate consent boundaries with synthetic pages and mocked Responses. Check retry isolation, idempotency, incomplete evidence, transfer pairs and encrypted rollback. Run e2e/ios/pdf/privacy.sh on macOS.
+Exercise offline synthetic PDF inference, encrypted export through the production Swift reader, review, authenticated submission, replay protection and encrypted rollback. Run e2e/ios/pdf/privacy.sh on macOS.

@@ -11,4 +11,4 @@ Maintain deterministic cases in evals/ and packages/agent. Mock Responses output
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Exercise prompt injection in documents with a tool-free interpreter. Check review_history and review_recurring for aggregate-only context. Run the optional synthetic check-documents probe only with authorized live model access.
+Use synthetic pages with the pinned local interpreter under network denial. Test injection resistance and uncertain evidence. Keep review_history and review_recurring aggregate-only. Never use a hosted document probe.

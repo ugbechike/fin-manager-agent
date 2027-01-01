@@ -13,7 +13,7 @@
 
 ## Document analysis boundary
 
-See [document analysis](document-analysis.md) for redaction scope, residual risks, limits and retention. The assisted path permits reviewed page text only after explicit consent. Normalized descriptions and names can be persisted after separate approval. The local-only path below continues to use private IDs.
+See [offline ingestion](document-analysis.md) for sandboxing, password protection and limitations. Mac extraction cannot submit records. The mobile client opens the encrypted file in place and submits only approved normalized evidence. The default server disables remote interpretation.
 
 ## Local-only statement boundary
 

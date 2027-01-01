@@ -131,3 +131,4 @@ export function confirmTable(table:LocalTable):ReturnType<typeof previewStatemen
 }
 export {redact} from './redact';
 export {normalizeReviewed,reviewReasons,uncitedRows,overlapsPeriod} from '@fin/financial-engine';
+export {reconcileExport} from '@fin/financial-engine';

@@ -14,6 +14,9 @@ const edges = new Map();
 for (const path of sources) {
   const text = readFileSync(path,'utf8'), file = relative(root,path);
   if (text.trimEnd().split('\n').length > 200) failures.push(`${file}: exceeds 200 lines`);
+  if (file.startsWith('apps/local-ingestion/') &&
+      /@fin\/(?:api-client|agent|database)|\bfetch\s*\(|\b(?:openai|supabase|railway)\b|node:(?:https?|net|tls|dgram)\b/i.test(text))
+    failures.push(`${file}: offline utility crosses network boundary`);
   if (/controller\.ts$/.test(file) && /from ['"](?:pg|drizzle-orm|@fin\/(?:database|financial-engine))/.test(text)) failures.push(`${file}: controller crosses domain boundary`);
   if (/apps\/mobile\//.test(file) && /from ['"](?:openai|pg|@fin\/(?:database|privacy|agent|financial-engine))/.test(text)) failures.push(`${file}: mobile imports server implementation`);
   if (!/\.test\./.test(file) && /console\.(?:log|debug)\(/.test(text)) failures.push(`${file}: avoid payload logging`);

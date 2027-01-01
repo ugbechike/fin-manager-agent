@@ -67,3 +67,12 @@ it('saves verified records atomically, rejects overlap and isolates the agent fr
   expect(context).toMatchObject({detail:{byMerchant:[{net:500}],unclassifiedCount:1,coverage:[{reconciled:true}]}});
   expect(JSON.stringify(context)).not.toMatch(/Fable|local:|11111111/);
 });
+
+it('disables remote document interpretation in the default application',async()=>{
+  const standard=await createApp({repository:new InMemoryRepository(),verifier:{verify:async()=>id}});
+  try{
+    const result=await request(standard.getHttpServer()).post('/documents/analyse').set('Authorization','Bearer synthetic').send(input);
+    expect(result.status).toBe(503);
+    expect(create).not.toHaveBeenCalled();
+  }finally{await standard.close();}
+});

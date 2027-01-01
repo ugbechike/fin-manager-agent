@@ -11,4 +11,4 @@ Create a domain module with controller/service/repository boundaries. Validate r
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Separate the guarded, no-store analysis endpoint from the atomic verified save. Keep the interpreter free of database and mutation tools. Validate source, account, periods, totals, occurrence and overlaps. Reject file bodies and unreviewed projections.
+Keep remote document interpretation disabled. Authenticate and validate the atomic verified save, enforce replay safety, check account and period overlaps and repeat reconciliation. Reject file bodies and unreviewed projections.

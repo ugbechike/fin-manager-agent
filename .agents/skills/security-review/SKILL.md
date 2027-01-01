@@ -11,4 +11,4 @@ Review managed JWT signature/issuer/audience/allowlist validation, strict input 
 
 Keep handwritten code files under 200 lines and report actual verification.
 
-Test hidden PDF text, metadata, annotation masking, personal identifiers, reviewed text, approval invalidation, cancellation and secure disposal. Prevent payload logging. Keep normalized evidence in encrypted records only. Never forward labels or rows into the manager.
+Test blanket network denial, stripped credentials, pinned model integrity, privacy checks and encrypted export cleanup. Reject raw fields, prompt injection, tampering and wrong passwords. Never send a file or labels to the manager.

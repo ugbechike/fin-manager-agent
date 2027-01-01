@@ -11,3 +11,4 @@ export * from './goal-assessment';
 export * from './progress';
 export * from './evidence';
 export * from './reviewed';
+export * from './transfer';

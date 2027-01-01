@@ -7,7 +7,7 @@ function printed(line:string,amount:number){
   return values.some(value=>new Decimal(value.replace(/,/g,'')).times(100).eq(Math.abs(amount)));
 }
 
-export function checkSources(input:ParsedDocument,pages:string[][]){
+export function checkSources(input:ParsedDocument,pages:string[][],pageOnly=false){
   const extraction={...input,rows:input.rows.map(row=>({...row}))};
   const seen=new Set<string>();
   const all=pages.flat().join('\n');
@@ -26,7 +26,7 @@ export function checkSources(input:ParsedDocument,pages:string[][]){
   }
   if(extraction.currency&&!new RegExp('\\b'+extraction.currency+'\\b','i').test(all))extraction.currency=null;
   for(const row of extraction.rows){
-    const line=pages[row.page-1]?.[row.line-1];
+    const line=pages[row.page-1]?.[pageOnly?0:row.line-1];
     const key=row.page+'-'+row.line;
     if(!line||line==='[removed]'||seen.has(key))throw Error('Invalid source');
     seen.add(key);
